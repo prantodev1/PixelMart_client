@@ -22,7 +22,7 @@ import {
   Input,
   Select,
 } from "@/components/ui/primitives";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, ApiError } from "@/lib/api";
 import type { Category, PaginationMeta, Product } from "@/types";
 
 interface ProductsResponse {
@@ -52,11 +52,20 @@ function ExploreProductsContent() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [fileTypes, setFileTypes] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
   const [aiToggle, setAiToggle] = useState<boolean | null>(null);
   const showAi = aiToggle ?? aiOpen;
 
   const [minPriceDraft, setMinPriceDraft] = useState(minPrice);
   const [maxPriceDraft, setMaxPriceDraft] = useState(maxPrice);
+
+  useEffect(() => {
+    void Promise.resolve().then(() => {
+      setMinPriceDraft(minPrice);
+      setMaxPriceDraft(maxPrice);
+    });
+  }, [minPrice, maxPrice]);
 
   const updateParams = useCallback(
     (updates: Record<string, string | null>) => {
@@ -87,6 +96,7 @@ function ExploreProductsContent() {
     let active = true;
     async function loadProducts() {
       setLoading(true);
+      setLoadError(null);
       try {
         const query = new URLSearchParams();
         if (search) query.set("search", search);
@@ -104,10 +114,15 @@ function ExploreProductsContent() {
         setProducts(res.data);
         setPagination(res.pagination);
         setFileTypes(res.meta?.fileTypes ?? []);
-      } catch {
+      } catch (error) {
         if (active) {
           setProducts([]);
           setPagination(null);
+          setLoadError(
+            error instanceof ApiError
+              ? error.message
+              : "Unable to load the product catalog right now."
+          );
         }
       } finally {
         if (active) setLoading(false);
@@ -117,7 +132,7 @@ function ExploreProductsContent() {
     return () => {
       active = false;
     };
-  }, [search, category, fileType, minPrice, maxPrice, rating, sort, page]);
+  }, [search, category, fileType, minPrice, maxPrice, rating, sort, page, reloadKey]);
 
   const resetAllFilters = () => {
     setMinPriceDraft("");
@@ -282,6 +297,8 @@ function ExploreProductsContent() {
                   </span>{" "}
                   approved products
                 </>
+              ) : loadError ? (
+                "Unable to load catalog"
               ) : (
                 "Loading catalog..."
               )}
@@ -310,6 +327,20 @@ function ExploreProductsContent() {
                 <div key={n} className="h-80 animate-pulse rounded-2xl bg-stone-200" />
               ))}
             </div>
+          ) : loadError ? (
+            <EmptyState
+              icon={<PackageSearch className="h-6 w-6" />}
+              title="Unable to load products"
+              description={loadError}
+              action={
+                <Button
+                  variant="primary"
+                  onClick={() => setReloadKey((count) => count + 1)}
+                >
+                  Try Again
+                </Button>
+              }
+            />
           ) : products.length === 0 ? (
             <EmptyState
               icon={<PackageSearch className="h-6 w-6" />}
