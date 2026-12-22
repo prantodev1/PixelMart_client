@@ -78,10 +78,17 @@ function RegisterFormContent() {
       }
 
       const loaded = await refreshUser();
+      if (!loaded) {
+        const message =
+          "Your account was created, but we could not load your profile. Please sign in to continue.";
+        setErrorMsg(message);
+        toast.error(message);
+        router.push("/login");
+        return;
+      }
+
       toast.success("Account created! Welcome to PixelMart.");
-      router.push(
-        redirectTarget || getRoleDashboardPath(loaded?.role || "buyer")
-      );
+      router.push(redirectTarget || getRoleDashboardPath(loaded.role));
     } catch {
       setErrorMsg("Unable to complete registration. Please try again.");
       toast.error("Registration failed.");

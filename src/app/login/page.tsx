@@ -66,6 +66,7 @@ function LoginFormContent() {
   };
 
   const handleGoogleLogin = async () => {
+    setErrorMsg(null);
     setGoogleLoading(true);
     try {
       const appOrigin =
@@ -75,11 +76,34 @@ function LoginFormContent() {
       const callbackURL = redirectTarget
         ? `${appOrigin}${redirectTarget}`
         : `${appOrigin}/login`;
-      await authClient.signIn.social({
+      const result = await authClient.signIn.social({
         provider: "google",
         callbackURL,
       });
+
+      if (result.error) {
+        const message =
+          result.error.message ||
+          "Google sign-in is not available right now. Please sign in with email and password.";
+        setErrorMsg(message);
+        toast.error(message);
+        setGoogleLoading(false);
+        return;
+      }
+
+      const socialData = "data" in result ? result.data : null;
+      const socialUrl =
+        socialData &&
+        typeof socialData === "object" &&
+        "url" in socialData &&
+        typeof socialData.url === "string"
+          ? socialData.url
+          : null;
+      if (socialUrl && typeof window !== "undefined") {
+        window.location.assign(socialUrl);
+      }
     } catch {
+      setErrorMsg("Google social login is not configured on the server yet.");
       toast.error("Google social login is not configured on the server yet.");
       setGoogleLoading(false);
     }
