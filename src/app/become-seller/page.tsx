@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { CheckCircle2, Clock, Store, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { PublicShell } from "@/components/layout/PublicShell";
@@ -21,6 +21,17 @@ export default function BecomeSellerPage() {
   );
   const [expertise, setExpertise] = useState(user?.sellerApplication?.expertise || "");
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (!user) return;
+    const app = user.sellerApplication;
+    void Promise.resolve().then(() => {
+      setStoreName(app?.storeName || "");
+      setStoreDescription(app?.storeDescription || "");
+      setPortfolioUrl(app?.portfolioUrl || "");
+      setExpertise(app?.expertise || "");
+    });
+  }, [user]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();

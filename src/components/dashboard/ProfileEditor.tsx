@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { ExternalLink, Save, User as UserIcon } from "lucide-react";
 import { toast } from "sonner";
 import { Badge, Button, Card, Input, Textarea } from "@/components/ui/primitives";
@@ -20,6 +20,18 @@ export function ProfileEditor({ isSeller = false }: { isSeller?: boolean }) {
     user?.storeDescription || ""
   );
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (!user) return;
+    void Promise.resolve().then(() => {
+      setName(user.name || "");
+      setImage(user.image || "");
+      setPhone(user.phone || "");
+      setBio(user.bio || "");
+      setStoreName(user.storeName || "");
+      setStoreDescription(user.storeDescription || "");
+    });
+  }, [user]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
