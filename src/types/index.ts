@@ -85,10 +85,10 @@ export interface Review {
   productId: string;
   productTitle: string;
   sellerId: string;
-  buyerId: string;
+  buyerId?: string;
   buyerName: string;
   buyerImage?: string;
-  orderId: string;
+  orderId?: string;
   rating: number;
   comment: string;
   isRemoved: boolean;

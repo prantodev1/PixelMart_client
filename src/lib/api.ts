@@ -1,5 +1,6 @@
 import { buildBrowserApiUrl } from "./api-config";
 import { clearCachedJwt, getAuthJwtToken } from "./auth-client";
+import { parseContentDispositionFileName } from "./download-filename";
 
 export function getDefaultHttpErrorMessage(
   status: number,
@@ -70,10 +71,26 @@ export async function apiFetch<T>(
     }
   }
 
+  if (response.status === 204) {
+    return undefined as T;
+  }
+
   const contentType = response.headers.get("content-type") || "";
-  const data = contentType.includes("application/json")
-    ? ((await response.json()) as { success?: boolean; message?: string; data?: unknown })
-    : null;
+  const rawBody = contentType.includes("application/json")
+    ? await response.text()
+    : "";
+  let data: { success?: boolean; message?: string; data?: unknown } | null = null;
+  if (rawBody) {
+    try {
+      data = JSON.parse(rawBody) as {
+        success?: boolean;
+        message?: string;
+        data?: unknown;
+      };
+    } catch {
+      data = null;
+    }
+  }
 
   if (!response.ok) {
     if (response.status === 401) {
@@ -85,7 +102,7 @@ export async function apiFetch<T>(
     );
   }
 
-  return data as T;
+  return (data ?? undefined) as T;
 }
 
 export async function downloadPurchasedAsset(
@@ -127,9 +144,8 @@ export async function downloadPurchasedAsset(
   }
 
   const blob = await response.blob();
-  const disposition = response.headers.get("content-disposition") || "";
-  const match = disposition.match(/filename="?([^"]+)"?/i);
-  const fileName = match?.[1] || fallbackFileName || "pixelmart-asset";
+  const disposition = response.headers.get("content-disposition");
+  const fileName = parseContentDispositionFileName(disposition, fallbackFileName);
 
   const objectUrl = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
