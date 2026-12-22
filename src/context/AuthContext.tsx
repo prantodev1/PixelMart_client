@@ -40,6 +40,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       if (error instanceof ApiError && error.status === 403) {
         setBlockedMessage(error.message);
+      } else {
+        setBlockedMessage(null);
       }
       setProfile(null);
       return null;
@@ -59,22 +61,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       clearCachedJwt();
       void Promise.resolve().then(() => {
         setProfile(null);
+        setBlockedMessage(null);
         setProfileLoading(false);
       });
       return;
     }
 
     void Promise.resolve()
-      .then(() => {
+      .then(async () => {
         setProfileLoading(true);
-        return getAuthJwtToken(true);
-      })
-      .then(() => loadProfile());
+        const token = await getAuthJwtToken(true);
+        if (!token) {
+          setProfile(null);
+          setBlockedMessage(null);
+          setProfileLoading(false);
+          return null;
+        }
+        return loadProfile();
+      });
   }, [sessionPending, sessionUserId, loadProfile]);
 
   const refreshUser = useCallback(async (): Promise<UserProfile | null> => {
     await refetch();
-    await getAuthJwtToken(true);
+    const token = await getAuthJwtToken(true);
+    if (!token) {
+      setProfile(null);
+      setBlockedMessage(null);
+      setProfileLoading(false);
+      return null;
+    }
     return loadProfile();
   }, [refetch, loadProfile]);
 
