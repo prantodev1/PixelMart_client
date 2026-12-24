@@ -3,21 +3,23 @@
 import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { CheckCircle2, Download, XCircle } from "lucide-react";
+import { ArrowLeft, Printer, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { AuthGuard } from "@/components/auth/AuthGuard";
 import { PublicShell } from "@/components/layout/PublicShell";
-import { Badge, Button, Card, PageLoader } from "@/components/ui/primitives";
+import { PaymentReceipt } from "@/components/payment/PaymentReceipt";
+import { Button, Card, PageLoader } from "@/components/ui/primitives";
+import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
 import { apiFetch, ApiError, downloadPurchasedAsset } from "@/lib/api";
-import { formatCurrency } from "@/lib/utils";
-import type { Order } from "@/types";
+import type { Order, OrderItem } from "@/types";
 
 function PaymentSuccessContent() {
   const params = useSearchParams();
   const sessionId = params.get("session_id") || "";
   const orderId = params.get("order_id") || "";
   const { clearCart } = useCart();
+  const { user } = useAuth();
 
   const [order, setOrder] = useState<Order | null>(null);
   const [verifying, setVerifying] = useState(Boolean(sessionId && orderId));
@@ -63,11 +65,11 @@ function PaymentSuccessContent() {
     };
   }, [sessionId, orderId, clearCart]);
 
-  const handleDownload = async (productId: string, title: string) => {
+  const handleDownload = async (item: OrderItem) => {
     if (!order) return;
     try {
-      await downloadPurchasedAsset(order._id, productId, title);
-      toast.success(`Downloading ${title}...`);
+      await downloadPurchasedAsset(order._id, item.productId, item.title);
+      toast.success(`Downloading ${item.title}...`);
     } catch (err) {
       toast.error(err instanceof ApiError ? err.message : "Download failed.");
     }
@@ -100,58 +102,39 @@ function PaymentSuccessContent() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
-      <Card className="p-8">
-        <div className="text-center">
-          <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" />
-          <Badge variant="emerald" className="mt-3">
-            Payment Verified
-          </Badge>
-          <h1 className="mt-2 text-2xl font-extrabold text-slate-950 sm:text-3xl">
-            Thank you for your purchase!
-          </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Order <span className="font-semibold text-slate-950">{order.orderNumber}</span> •
-            Total Paid:{" "}
-            <span className="font-semibold text-slate-950">
-              {formatCurrency(order.totalAmount)}
-            </span>
-          </p>
-        </div>
+    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 print:hidden">
+        <Link
+          href="/dashboard/buyer/purchases"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 transition hover:text-slate-950"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back to My Purchases
+        </Link>
+        <Button
+          type="button"
+          onClick={() => window.print()}
+          className="bg-sky-500 text-white shadow-sm hover:bg-sky-600"
+        >
+          <Printer className="h-4 w-4" />
+          Save / Print PDF Invoice
+        </Button>
+      </div>
 
-        <div className="mt-8 space-y-3">
-          {order.items.map((item) => (
-            <div
-              key={item.productId}
-              className="flex flex-col justify-between gap-4 rounded-2xl border border-stone-200 bg-stone-50 p-4 sm:flex-row sm:items-center"
-            >
-              <div>
-                <h2 className="text-sm font-bold text-slate-950">{item.title}</h2>
-                <p className="text-xs text-slate-500">
-                  {item.fileType} • {item.fileSizeLabel} • Seller: {item.sellerName}
-                </p>
-              </div>
-              <Button
-                variant="emerald"
-                size="sm"
-                onClick={() => void handleDownload(item.productId, item.title)}
-              >
-                <Download className="h-4 w-4" />
-                Download Asset
-              </Button>
-            </div>
-          ))}
-        </div>
+      <PaymentReceipt
+        order={order}
+        buyerPhone={user?.phone}
+        onDownload={handleDownload}
+      />
 
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Link href="/dashboard/buyer/purchases">
-            <Button variant="primary">View My Purchases</Button>
-          </Link>
-          <Link href="/products">
-            <Button variant="outline">Continue Exploring</Button>
-          </Link>
-        </div>
-      </Card>
+      <div className="mt-8 flex flex-wrap justify-center gap-3 print:hidden">
+        <Link href="/dashboard/buyer/purchases">
+          <Button variant="primary">View My Purchases</Button>
+        </Link>
+        <Link href="/products">
+          <Button variant="outline">Continue Exploring</Button>
+        </Link>
+      </div>
     </div>
   );
 }

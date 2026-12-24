@@ -6,10 +6,12 @@ import { Download, Edit3, Eye, ShoppingBag, Star, X } from "lucide-react";
 import { toast } from "sonner";
 import { DashboardShell } from "@/components/layout/DashboardShell";
 import { ReviewComposerModal } from "@/components/marketplace/ReviewComposer";
+import { PaymentReceipt } from "@/components/payment/PaymentReceipt";
 import { Badge, Button, Card, EmptyState, PageLoader } from "@/components/ui/primitives";
+import { useAuth } from "@/context/AuthContext";
 import { apiFetch, ApiError, downloadPurchasedAsset } from "@/lib/api";
 import { formatCurrency, formatDate } from "@/lib/utils";
-import type { BuyerReviewSummary, Order, OrderItem, PaymentSummary } from "@/types";
+import type { BuyerReviewSummary, Order, OrderItem } from "@/types";
 
 interface ReviewModalTarget {
   productId: string;
@@ -18,6 +20,7 @@ interface ReviewModalTarget {
 }
 
 export default function BuyerPurchasesPage() {
+  const { user } = useAuth();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
@@ -227,117 +230,57 @@ export default function BuyerPurchasesPage() {
       )}
 
       {selectedOrder && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/50 p-4">
-          <Card className="w-full max-w-xl p-6">
-            <div className="flex items-center justify-between border-b border-stone-200 pb-4">
-              <div>
-                <h2 className="text-lg font-bold text-slate-950">
-                  Order {selectedOrder.orderNumber}
-                </h2>
-                <p className="text-xs text-slate-500">
-                  Placed on {formatDate(selectedOrder.createdAt)}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelectedOrderId(null)}
-                className="rounded-lg p-1.5 text-slate-500 hover:bg-stone-100"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <div className="mt-4 space-y-3 text-sm">
-              {typeof selectedOrder.paymentId === "object" && selectedOrder.paymentId && (
-                <div className="space-y-1 rounded-xl bg-stone-50 p-3.5 text-xs">
-                  <p>
-                    <span className="font-semibold">Transaction ID:</span>{" "}
-                    {(selectedOrder.paymentId as PaymentSummary).transactionId}
-                  </p>
-                  <p>
-                    <span className="font-semibold">Gateway:</span>{" "}
-                    {(selectedOrder.paymentId as PaymentSummary).gateway.toUpperCase()}
-                  </p>
-                  <p>
-                    <span className="font-semibold">Validated:</span>{" "}
-                    {formatDate((selectedOrder.paymentId as PaymentSummary).validatedAt)}
-                  </p>
-                </div>
-              )}
-
-              <div className="space-y-2">
-                {selectedOrder.items.map((item) => (
-                  <div
-                    key={item.productId}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-stone-200 p-3"
-                  >
-                    <div className="min-w-0">
-                      <Link
-                        href={`/products/${item.productId}`}
-                        className="font-semibold text-slate-950 hover:text-indigo-600"
+        <div className="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-slate-950/50 p-4 sm:items-center">
+          <div className="relative w-full max-w-4xl">
+            <button
+              type="button"
+              onClick={() => setSelectedOrderId(null)}
+              aria-label="Close order details"
+              className="absolute right-4 top-4 z-10 rounded-lg bg-white/90 p-1.5 text-slate-500 shadow-sm transition hover:bg-stone-100"
+            >
+              <X className="h-5 w-5" />
+            </button>
+            <PaymentReceipt
+              order={selectedOrder}
+              buyerPhone={user?.phone}
+              onDownload={(item) =>
+                void handleDownload(
+                  selectedOrder._id,
+                  item.productId,
+                  item.title
+                )
+              }
+              renderItemActions={(item) =>
+                selectedOrder.paymentStatus === "paid" ? (
+                  <>
+                    {item.canReview && (
+                      <button
+                        type="button"
+                        onClick={() => openReviewModal(item)}
+                        className="inline-flex items-center gap-1 rounded-lg bg-indigo-50 px-2.5 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100"
                       >
-                        {item.title}
-                      </Link>
-                      <p className="text-xs text-slate-500">
-                        {item.fileType} • {item.fileSizeLabel}
-                      </p>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="mr-1 font-bold">
-                        {formatCurrency(item.unitPrice)}
-                      </span>
-                      {selectedOrder.paymentStatus === "paid" && (
-                        <>
-                          <Button
-                            size="sm"
-                            variant="emerald"
-                            onClick={() =>
-                              void handleDownload(
-                                selectedOrder._id,
-                                item.productId,
-                                item.title
-                              )
-                            }
-                          >
-                            <Download className="h-3.5 w-3.5" />
-                            Download
-                          </Button>
-                          {item.canReview && (
-                            <Button
-                              size="sm"
-                              variant="primary"
-                              onClick={() => openReviewModal(item)}
-                            >
-                              <Star className="h-3.5 w-3.5" />
-                              Write Review
-                            </Button>
-                          )}
-                          {item.canEditReview && (
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => openReviewModal(item)}
-                            >
-                              <Edit3 className="h-3.5 w-3.5" />
-                              Edit Review
-                            </Button>
-                          )}
-                          {item.existingReview?.isRemoved && (
-                            <Badge variant="rose">Review Removed</Badge>
-                          )}
-                        </>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="flex justify-between border-t border-stone-200 pt-3 font-bold text-slate-950">
-                <span>Total Paid</span>
-                <span>{formatCurrency(selectedOrder.totalAmount)}</span>
-              </div>
-            </div>
-          </Card>
+                        <Star className="h-3.5 w-3.5" />
+                        Write Review
+                      </button>
+                    )}
+                    {item.canEditReview && (
+                      <button
+                        type="button"
+                        onClick={() => openReviewModal(item)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-stone-100"
+                      >
+                        <Edit3 className="h-3.5 w-3.5" />
+                        Edit Review
+                      </button>
+                    )}
+                    {item.existingReview?.isRemoved && (
+                      <Badge variant="rose">Review Removed</Badge>
+                    )}
+                  </>
+                ) : null
+              }
+            />
+          </div>
         </div>
       )}
 
