@@ -2,518 +2,897 @@
 
 ### Premium Digital Product Marketplace
 
-PixelMart is a full-stack, multi-vendor marketplace where independent creators sell digital products — website templates, UI kits, source code packages, graphics and vectors, e-books, and pitch decks — to verified buyers through secure Stripe checkout and purchase-gated private downloads.
+**PixelMart** is a full-stack, multi-vendor digital marketplace that
+connects independent creators with customers looking for high-quality
+digital products. From website templates and UI kits to source code,
+graphics, e-books, and pitch decks, PixelMart provides a centralized
+platform for discovering, purchasing, selling, and securely delivering
+digital assets.
 
----
+Built with Next.js, React, TypeScript, Node.js, Express, and MongoDB,
+the platform combines a modern shopping experience with seller tools,
+administrative controls, secure Stripe payments, and private digital
+file delivery.
 
-## Table of Contents
+PixelMart is designed to make digital commerce simpler, safer, and more
+accessible for creators and buyers.
 
-1. [Project Overview](#1-project-overview)
-2. [About the Platform](#2-about-the-platform)
-3. [Key Features](#3-key-features)
-4. [Technologies Used](#4-technologies-used)
-5. [User Features](#5-user-features)
-6. [Admin Features](#6-admin-features)
-7. [Payment & Checkout System](#7-payment--checkout-system)
-8. [Security Features](#8-security-features)
-9. [Project Screenshots](#9-project-screenshots)
-10. [Live Website URL](#10-live-website-url)
-11. [Installation Guide](#11-installation-guide)
-12. [Environment Configuration](#12-environment-configuration)
-13. [Local Development Setup](#13-local-development-setup)
-14. [Project Structure](#14-project-structure)
-15. [Available Scripts](#15-available-scripts)
-16. [Deployment Information](#16-deployment-information)
-17. [Support & Contact Information](#17-support--contact-information)
+------------------------------------------------------------------------
 
----
+## 📚 Table of Contents
 
-## 1. Project Overview
+1.  [Project Overview](#-project-overview)
+2.  [About PixelMart](#-about-pixelmart)
+3.  [System Architecture](#-system-architecture)
+4.  [Key Features](#-key-features)
+5.  [User Functionalities](#-user-functionalities)
+6.  [Admin Functionalities](#-admin-functionalities)
+7.  [Payment & Revenue System](#-payment--revenue-system)
+8.  [Digital Product Delivery](#-digital-product-delivery)
+9.  [Security & Data Protection](#-security--data-protection)
+10. [Technology Stack](#-technology-stack)
+11. [Project Structure](#-project-structure)
+12. [Installation & Setup](#-installation--setup)
+13. [Environment Variables](#-environment-variables)
+14. [Available Scripts](#-available-scripts)
+15. [Deployment Guide](#-deployment-guide)
+16. [Future Improvements](#-future-improvements)
+17. [Screenshots](#-screenshots)
+18. [Live Demo](#-live-demo)
+19. [Contact](#-contact)
 
-PixelMart connects digital creators with buyers who need production-ready assets. The project is split into two applications:
+------------------------------------------------------------------------
 
-| Application | Purpose | Repository Folder |
-| --- | --- | --- |
-| **PixelMart Client** | Customer-facing storefront, authentication, checkout, and role-based dashboards | `pixelmart-client/` |
-| **PixelMart Server** | REST API, authentication, payments, private file storage, analytics, moderation, and AI services | `pixelmart-server/` |
+## 🚀 Project Overview
 
-Every part of the experience is backed by real, database-driven functionality: sellers submit products, admins review them, buyers pay through Stripe, and purchased files are delivered through protected downloads.
+PixelMart is a digital products marketplace built around four user
+roles:
 
----
+  -----------------------------------------------------------------------
+  User Role                           Description
+  ----------------------------------- -----------------------------------
+  Visitor                             Explore products, categories, and
+                                      creator storefronts.
 
-## 2. About the Platform
+  Buyer                               Purchase digital products, manage
+                                      orders, download files, and submit
+                                      reviews.
 
-PixelMart is built for three primary user groups:
+  Seller                              Publish digital products, manage
+                                      listings, and track sales and
+                                      earnings.
 
-- **Buyers** who want reliable, curated digital assets with transparent pricing, verified reviews, and instant access after payment.
-- **Sellers / Creators** who want to publish digital products, track sales and earnings, and keep **90% net earnings** on every verified sale.
-- **Administrators** who manage users, approve sellers and products, monitor orders and payments, and moderate reviews.
+  Admin                               Manage users, approve sellers,
+                                      moderate products, monitor
+                                      transactions, and oversee the
+                                      platform.
+  -----------------------------------------------------------------------
 
-### How the Marketplace Works
+The platform consists of two independent but integrated applications:
 
-1. A visitor creates a Buyer account with email/password or Google OAuth (when configured).
-2. A Buyer applies to become a Seller through the Seller Application page.
-3. An Admin reviews the application and upgrades approved applicants to Seller.
-4. Sellers upload digital products with descriptions, pricing, preview images, and a private digital file.
-5. New or edited products remain in `pending` status until an Admin approves, rejects, or archives them.
-6. Buyers browse the approved catalog, add products to their cart, and pay through Stripe Checkout.
-7. After server-side payment verification, the order is marked paid and downloads are unlocked for that buyer only.
-8. Verified buyers can submit one review per purchased product; Admins can remove reviews that violate marketplace guidelines.
+  -----------------------------------------------------------------------
+  Application                         Responsibility
+  ----------------------------------- -----------------------------------
+  PixelMart Client                    Storefront, authentication,
+                                      shopping cart, checkout, and
+                                      role-based dashboards.
 
----
+  PixelMart Server                    REST API, authentication, business
+                                      logic, payment processing, file
+                                      storage, analytics, and
+                                      administration.
+  -----------------------------------------------------------------------
 
-## 3. Key Features
+The marketplace uses database-backed workflows, server-side
+authorization, and verified payment processing.
 
-- **Curated marketplace catalog** — only approved products appear publicly, with featured and trending sections.
-- **Search, filtering, sorting, and pagination** — filter by category, file type, price range, and minimum rating; sort by newest, price, or best selling.
-- **Product detail pages** — image gallery, descriptions, tags, file metadata, seller profile link, pricing, and published customer reviews.
-- **Public creator storefronts** — creator profiles with storefront details and published products.
-- **Role-based dashboards** — dedicated experiences for Buyers, Sellers, and Admins.
-- **Verified customer reviews** — purchase-gated reviews with star ratings, edit/delete controls for buyers, read-only seller views, and Admin moderation.
-- **Stripe Checkout** — server-computed totals, verified payments, webhook processing, and PDF payment invoices.
-- **Private digital delivery** — product files are stored privately and streamed only to buyers with a verified paid order.
-- **Seller product management** — submit, edit, and manage digital products through the approval lifecycle.
-- **Analytics and reporting** — buyer purchase history, seller sales and earnings reports, and Admin charts for revenue, orders, users, and categories.
-- **AI assistant (optional)** — public product discovery plus role-aware buyer, seller, and Admin assistance grounded in verified platform data.
-- **Seller onboarding workflow** — application submission with pending, approved, and rejected states.
-- **Professional browser branding** — custom PixelMart favicon and app icons, branded page titles, meta descriptions, and Open Graph/Twitter sharing metadata.
+------------------------------------------------------------------------
 
----
+## 💡 About PixelMart
 
-## 4. Technologies Used
+PixelMart provides independent creators with a platform to publish and
+sell digital assets while giving customers a convenient way to discover
+and purchase them.
 
-| Layer | Technology |
-| --- | --- |
-| **Frontend framework** | Next.js 16.5 (App Router, Turbopack), React 19.3, TypeScript 5 |
-| **Frontend styling** | Tailwind CSS 4.3, class-variance-authority, clsx, tailwind-merge |
-| **Frontend UI & motion** | lucide-react icons, Motion animations, Sonner toast notifications |
-| **Frontend data & charts** | Recharts, native Fetch API through a same-origin `/api` proxy |
-| **Backend runtime** | Node.js, Express 5.3, TypeScript 5.9 |
-| **Database** | MongoDB with Mongoose 9.13 and the native MongoDB driver 7 |
-| **Authentication** | Better Auth 1.7 (email/password + optional Google OAuth), RS256 JWT plugin, jsonwebtoken |
-| **Payments** | Stripe Checkout, Stripe webhooks, Stripe server SDK 23, `@stripe/stripe-js` on the client |
-| **File storage** | Local private disk storage in development, MongoDB GridFS on serverless/read-only runtimes |
-| **File uploads** | Multer with extension, size, and field-count validation |
-| **Validation** | Zod request validation and Mongoose schema validation |
-| **PDF invoices** | Server-generated PDF payment invoices (Stripe payment metadata included) |
-| **Security middleware** | Helmet, origin-allowlisted CORS, express-rate-limit, cookie-parser |
-| **AI assistant (optional)** | OpenAI or Google Gemini through a configurable `AI_API_KEY` |
-| **Tooling** | ESLint, Node.js test runner, tsx, TypeScript compiler, npm |
+The platform brings together:
 
----
+-   A centralized marketplace for digital assets.
+-   A structured seller application and approval process.
+-   Product moderation before public publication.
+-   Secure online payments through Stripe.
+-   A 90/10 seller/platform accounting allocation.
+-   Purchase-based authorization for digital downloads.
+-   Verified customer reviews and ratings.
+-   Dedicated analytics for buyers, sellers, and administrators.
+-   An optional AI-powered marketplace assistant.
 
-## 5. User Features
+**The goal is to create a reliable digital commerce ecosystem where
+creators can grow their businesses and buyers can access quality digital
+resources with confidence.**
 
-### Visitors & Buyers
+------------------------------------------------------------------------
 
-| Feature | Description |
-| --- | --- |
-| **Browse marketplace** | View featured products, trending products, featured creators, platform highlights, and customer reviews on the home page. |
-| **Explore products** | Search the catalog and filter by category, file type, price range, and rating. Sort results and navigate paginated pages. |
-| **Product details** | Review the gallery, short/full description, tags, file type, file size, total sales, seller information, and published reviews. |
-| **AI product discovery** | Ask the optional AI assistant for product recommendations from the approved catalog. |
-| **Accounts** | Register or sign in with email/password; optional Google Sign-In when configured. |
-| **Shopping cart** | Add approved digital products to a persistent browser cart and review items before checkout. |
-| **Secure checkout** | Complete payment through Stripe Checkout and receive a verified order confirmation. |
-| **Payment receipts** | View and print an invoice-style payment receipt after successful checkout. |
-| **My Purchases** | View order history, payment status, purchased items, and download paid assets. |
-| **PDF invoices** | Download server-generated payment invoice PDFs for owned orders. |
-| **Reviews** | Submit one review per verified purchased product, and edit or delete your own reviews. |
-| **Buyer dashboard** | Track total purchases, total spend, downloadable assets, recent purchases, downloads, and submitted reviews. |
-| **Buyer AI assistant** | Ask about approved products, prices, ratings, personal purchase history, and order statuses. |
-| **Profile management** | Update name, profile image, phone, billing address, and bio. |
+## 🏗️ System Architecture
 
-### Sellers / Creators
+PixelMart follows a client-server architecture with separate frontend
+and backend applications.
 
-| Feature | Description |
-| --- | --- |
-| **Seller application** | Submit a storefront application with store name, description, portfolio URL, and expertise. |
-| **Seller dashboard** | View product counts, sales totals, gross revenue, platform commission, estimated net earnings, average rating, and monthly performance. |
-| **Product publishing** | Upload a product with title, category, descriptions, preview images, pricing, optional discount price, tags, and a private digital file. |
-| **Product management** | View products by approval status; edit product details and optionally replace the digital file. |
-| **Approval workflow** | New or updated products follow the Admin moderation flow; sellers can see status and rejection reasons. |
-| **Sales & earnings** | Review verified sales history with gross sale, 10% platform commission, and 90% net earnings per sale. |
-| **Customer reviews** | View read-only customer reviews for your products, filtered by product and star rating. |
-| **Profile management** | Update account details, store name, store description, and storefront information. |
-| **Seller AI assistant** | Ask about daily/monthly sales, top products, earnings, commission, and product approval counts. |
+``` mermaid
+flowchart TB
+    subgraph Users
+        V[Visitor]
+        B[Buyer]
+        S[Seller]
+        A[Admin]
+    end
 
-### General User Features
+    subgraph Client["PixelMart Client"]
+        UI[Next.js Application]
+        AUTH[Authentication]
+        DASH[Role-Based Dashboards]
+        CART[Cart and Checkout]
+    end
 
-- Public **About**, **Contact**, **Become a Seller**, **Privacy Policy**, and **Terms & Conditions** pages.
-- Clear **payment success**, **cancelled**, and **failed** result pages.
-- Responsive layouts for desktop, tablet, and mobile.
-- Access control that redirects unauthenticated users to login and prevents users from opening dashboards that do not belong to their role.
+    subgraph Server["PixelMart Server"]
+        API[Express REST API]
+        SEC[Authentication and Authorization]
+        PRODUCT[Product Services]
+        ORDER[Order Services]
+        ANALYTICS[Analytics Services]
+        AI[AI Assistant]
+        PDF[PDF Invoice Service]
+    end
 
----
+    subgraph Database["Data and File Storage"]
+        DB[(MongoDB)]
+        GRID[(MongoDB GridFS)]
+        LOCAL[Private Local Storage]
+    end
 
-## 6. Admin Features
+    subgraph External["External Integrations"]
+        STRIPE[Stripe]
+        WEBHOOK[Stripe Webhooks]
+        LLM[OpenAI or Gemini]
+        GOOGLE[Google OAuth]
+    end
 
-Admins have a dedicated dashboard for platform-wide oversight:
+    V --> UI
+    B --> UI
+    S --> UI
+    A --> UI
 
-- **Overview analytics** — total users, buyers, sellers, products, pending approvals, pending seller applications, total orders, paid orders, verified gross revenue, monthly revenue, user registration growth, and category distribution charts.
-- **User management** — search and filter users, change roles between buyer, seller, and admin, and block or unblock accounts.
-- **Seller application review** — approve or reject applications with a required rejection reason; approval upgrades the user to Seller.
-- **Product moderation** — view all products, search and filter by status, approve, reject with a required reason, archive, or delete unused products. Products with paid orders are archived instead of permanently deleted.
-- **Order monitoring** — view orders with pagination, search, and payment status filters. Admins can inspect orders but cannot manually mark an unverified order as paid.
-- **Payment monitoring** — view Stripe payment records with transaction, order, buyer, amount, and status details.
-- **Review moderation** — view all reviews and remove violating reviews with a required moderation reason; removing a review recalculates the product rating.
-- **Admin AI assistant** — query verified marketplace metrics, approval queues, payments, and review summaries.
-- **Profile management** — update personal account information.
+    UI --> AUTH
+    UI --> DASH
+    UI --> CART
 
-Safety rules prevent the last active Admin from being blocked or demoted.
+    AUTH --> API
+    DASH --> API
+    CART --> API
 
----
+    API --> SEC
+    SEC --> PRODUCT
+    SEC --> ORDER
+    SEC --> ANALYTICS
+    SEC --> AI
+    SEC --> PDF
 
-## 7. Payment & Checkout System
+    PRODUCT --> DB
+    PRODUCT --> GRID
+    PRODUCT --> LOCAL
+    ORDER --> DB
+    ANALYTICS --> DB
+    PDF --> DB
 
-PixelMart uses **Stripe Checkout** with server-side verification and fulfillment.
+    ORDER <--> STRIPE
+    STRIPE --> WEBHOOK
+    WEBHOOK --> API
 
-### Checkout Flow
-
-1. The buyer adds approved products to the cart and starts checkout.
-2. The server validates product availability, calculates prices and commissions on the server, and creates a pending Order and Payment record.
-3. A Stripe Checkout Session is created for the order in USD.
-4. The buyer completes payment on Stripe.
-5. Stripe returns the buyer to the payment success page with the session and order identifiers.
-6. The server verifies the session directly with Stripe and marks the order paid; a Stripe webhook also processes completed, expired, or failed sessions.
-7. Downloads are unlocked only for verified paid orders.
-
-### Pricing & Revenue Split
-
-- Prices come from the product's effective price (discounted price when present, otherwise regular price).
-- The platform retains a **10% commission**.
-- Sellers receive **90% net earnings** per verified sale.
-- Totals and commission amounts are recalculated server-side during checkout.
-
-### Payment Statuses
-
-Orders and payments track lifecycle states such as `pending`, `paid`, `failed`, and `cancelled`. Order fulfillment uses locking and transaction support to avoid double-processing paid orders or duplicate sales records.
-
-### Receipts & Invoices
-
-- The success page displays an invoice-style payment receipt with print support.
-- The server generates downloadable PDF invoices for a buyer's own orders (and for Admins).
-
-### Webhook Configuration
-
-Configure Stripe to send events to:
-
-```text
-<BETTER_AUTH_URL>/api/orders/webhook
+    AI --> LLM
+    AUTH --> GOOGLE
 ```
 
-The webhook endpoint verifies Stripe signatures using `STRIPE_WEBHOOK_SECRET` from the raw request body and handles completed, expired, and failed checkout sessions.
+### Architecture Components
 
----
+-   **Client Layer:** Handles user interaction, navigation,
+    authentication interfaces, and dashboards.
+-   **API Layer:** Processes requests and coordinates application
+    business logic.
+-   **Authentication Layer:** Verifies user identity and permissions.
+-   **Database Layer:** Stores users, products, orders, payments,
+    reviews, and categories.
+-   **Storage Layer:** Maintains private digital assets using local
+    storage or MongoDB GridFS.
+-   **Payment Layer:** Integrates Stripe Checkout and webhook-based
+    payment verification.
+-   **AI Layer:** Provides optional AI-assisted marketplace discovery
+    and role-aware support.
 
-## 8. Security Features
+------------------------------------------------------------------------
 
-- **Authentication:** Better Auth with email/password and optional Google OAuth. Passwords require at least 6 characters with uppercase and lowercase letters; names require at least 2 characters.
-- **JWT verification:** RS256-signed JWTs with issuer and audience validation, verified against Better Auth's JWKS public keys.
-- **Role-based authorization:** Separate guards for Buyer, Seller, and Admin routes. The client also protects dashboard routes with an authorization guard.
-- **Server-derived identity:** Protected API and AI routes derive the user's role from the verified database record rather than trusting request input.
-- **Blocked account enforcement:** Blocked users cannot create sessions or access protected resources.
-- **Server-side price and commission calculation:** Checkout totals and the 10%/90% split are never trusted from the browser.
-- **Stripe webhook verification:** Webhook events are validated with the signing secret using the raw request body.
-- **Server-side payment verification:** Checkout sessions are re-verified with Stripe, matched to the order, and checked for a paid status before fulfillment.
-- **Private file storage:** Product files are not publicly served. Downloads require authentication plus a paid order containing that product.
-- **Upload validation:** Only allowed digital file extensions are accepted (`.zip`, `.pdf`, `.fig`, `.sketch`, `.psd`, `.ai`, `.svg`, `.pptx`, `.docx`, `.epub`, `.json`, `.gz`), with configurable size limits and sanitized storage filenames.
-- **Ownership checks:** Buyers can only view/pay for their own orders, download their own purchased files, and edit/delete their own reviews. Sellers can only manage their own products.
-- **Review integrity:** Reviews require a verified paid purchase of the product; sellers cannot review their own products.
-- **Input validation:** Zod schemas validate request payloads and query filters throughout the API.
-- **Rate limiting:** Global API rate limiting (400 requests per 15 minutes per IP) and stricter AI endpoint limits (20 requests per minute per IP).
-- **Security headers & CORS:** Helmet security headers and an explicit allow-list of trusted browser origins. Download responses set `Cache-Control: private, no-store` and `X-Content-Type-Options: nosniff`.
-- **Reserved database name protection:** Reserved or invalid MongoDB database names are rejected at startup.
-- **Data protection:** Private storage keys are excluded from product responses by default, and sensitive configuration values are read from environment variables only. Production requires a strong `BETTER_AUTH_SECRET` (at least 32 characters).
+## ✨ Key Features
 
----
+### Marketplace and Product Discovery
 
-## 9. Project Screenshots
+-   Curated digital product marketplace.
+-   Featured and trending products.
+-   Category-based product browsing.
+-   Search and filtering.
+-   Price and rating filters.
+-   Sorting and pagination.
+-   Product detail pages with image galleries.
+-   Public creator storefronts.
 
-No application screenshots are currently included in this repository. Add final production screenshots here before sharing the documentation publicly.
+### Authentication and Account Management
 
----
+-   Email and password authentication.
+-   Optional Google OAuth integration.
+-   JWT-based authentication.
+-   Role-based access control.
+-   Protected dashboard routes.
+-   Profile management.
+-   Blocked-account enforcement.
 
-## 10. Live Website URL
+### Product Management
 
-A verified public production URL is not currently recorded in this repository. After deployment, replace this section with the live client URL.
+-   Digital product submission.
+-   Product image uploads.
+-   Product descriptions, categories, and tags.
+-   Regular and discounted pricing.
+-   Private digital file storage.
+-   Product approval and rejection workflow.
+-   Product editing and archival.
 
-- **Local default:** `http://localhost:3000`
-- **Production website:** `<LIVE_WEBSITE_URL>`
+### Shopping and Orders
 
----
+-   Persistent browser shopping cart.
+-   Stripe Checkout integration.
+-   Server-side order creation.
+-   Payment verification.
+-   Purchase history and order status tracking.
+-   Payment receipts.
+-   Downloadable PDF invoices.
 
-## 11. Installation Guide
+### Reviews and Ratings
 
-### Prerequisites
+-   Purchase-verified reviews.
+-   Star-based rating system.
+-   One review per purchased product.
+-   Buyer review editing and deletion.
+-   Seller read-only review access.
+-   Admin review moderation.
+-   Automatic rating recalculation.
 
-- **Node.js** 20 or newer (LTS recommended) and **npm**
-- **MongoDB** database (MongoDB Atlas or a local MongoDB instance)
-- **Stripe account** for payments (test keys are sufficient for local development)
-- Optional: **Google OAuth credentials** for Google Sign-In
-- Optional: **OpenAI or Google Gemini API key** for the AI assistant
+### Analytics and Reporting
 
-### Install Dependencies
+-   Buyer purchase statistics.
+-   Seller sales and earnings reports.
+-   Product performance insights.
+-   Monthly revenue reports.
+-   Admin marketplace analytics.
+-   User and category distribution charts.
 
-Install each application separately:
+### AI-Powered Assistant
 
-```bash
-# Backend API
-cd pixelmart-server
-npm install
+-   Public product discovery assistance.
+-   AI-generated product recommendations.
+-   Buyer purchase and order assistance.
+-   Seller sales and earnings insights.
+-   Admin marketplace analytics assistance.
+-   Configurable OpenAI or Google Gemini integration.
 
-# Frontend client
-cd ../pixelmart-client
-npm install
+------------------------------------------------------------------------
+
+## 👥 User Functionalities
+
+### 1. Visitors and Buyers
+
+  -----------------------------------------------------------------------
+  Functionality                       Description
+  ----------------------------------- -----------------------------------
+  Explore Marketplace                 Browse featured, trending, and
+                                      recently published products.
+
+  Product Search                      Search products using keywords and
+                                      filters.
+
+  Product Details                     View descriptions, images, pricing,
+                                      file information, and seller
+                                      details.
+
+  Creator Storefronts                 Explore individual creator profiles
+                                      and products.
+
+  User Registration                   Create an account using email and
+                                      password.
+
+  Google Sign-In                      Authenticate through Google when
+                                      configured.
+
+  Shopping Cart                       Add and manage unique digital
+                                      products.
+
+  Secure Checkout                     Complete purchases through Stripe
+                                      Checkout.
+
+  Order History                       Access previous purchases and
+                                      payment statuses.
+
+  Digital Downloads                   Download products after verified
+                                      payment.
+
+  PDF Invoices                        Download payment invoices for owned
+                                      orders.
+
+  Product Reviews                     Submit, edit, and delete eligible
+                                      reviews.
+
+  Buyer Dashboard                     View purchases, spending,
+                                      downloads, and reviews.
+
+  AI Assistant                        Get assistance with products,
+                                      purchases, and order information.
+
+  Profile Settings                    Update personal information and
+                                      profile details.
+  -----------------------------------------------------------------------
+
+### 2. Sellers and Creators
+
+  -----------------------------------------------------------------------
+  Functionality                       Description
+  ----------------------------------- -----------------------------------
+  Seller Application                  Apply to become a marketplace
+                                      seller.
+
+  Application Status                  Track pending, approved, or
+                                      rejected applications.
+
+  Seller Dashboard                    Monitor products, sales, revenue,
+                                      and performance.
+
+  Product Upload                      Submit digital products with images
+                                      and downloadable files.
+
+  Product Editing                     Update product descriptions,
+                                      pricing, images, and files.
+
+  Product Approval                    Track moderation status and
+                                      rejection reasons.
+
+  Sales History                       Review verified product sales.
+
+  Earnings Report                     Monitor gross sales, commission,
+                                      and net earnings.
+
+  Customer Reviews                    View reviews and ratings for
+                                      published products.
+
+  Creator Profile                     Manage storefront name,
+                                      description, and profile
+                                      information.
+
+  AI Assistant                        Analyze sales, earnings, and
+                                      product performance.
+  -----------------------------------------------------------------------
+
+### 3. General Platform Features
+
+-   Responsive desktop, tablet, and mobile interfaces.
+-   About and Contact pages.
+-   Become a Seller page.
+-   Privacy Policy and Terms & Conditions pages.
+-   Payment success, cancellation, and failure pages.
+-   SEO and social-sharing metadata.
+-   Custom PixelMart branding and application icons.
+-   User-friendly notifications and error handling.
+
+------------------------------------------------------------------------
+
+## 🛡️ Admin Functionalities
+
+The Admin Dashboard provides centralized control over the marketplace.
+
+  -----------------------------------------------------------------------
+  Module                              Administrative Capabilities
+  ----------------------------------- -----------------------------------
+  Dashboard Overview                  Monitor users, sellers, products,
+                                      orders, revenue, and marketplace
+                                      statistics.
+
+  User Management                     Search, filter, change roles,
+                                      block, and unblock users.
+
+  Seller Applications                 Review, approve, or reject seller
+                                      applications.
+
+  Product Moderation                  Approve, reject, archive, or delete
+                                      eligible products.
+
+  Order Management                    View and monitor orders and payment
+                                      statuses.
+
+  Payment Management                  Inspect transaction references,
+                                      buyers, amounts, and payment
+                                      statuses.
+
+  Review Moderation                   Review and remove inappropriate
+                                      customer reviews.
+
+  Analytics                           Visualize revenue, orders, user
+                                      growth, and category distribution.
+
+  AI Assistant                        Ask questions about verified
+                                      platform metrics and moderation
+                                      queues.
+
+  Profile Management                  Update administrative account
+                                      information.
+  -----------------------------------------------------------------------
+
+### Administrative Safety Rules
+
+-   Rejection actions require appropriate reasons.
+-   Products with paid orders are archived instead of permanently
+    deleted.
+-   Admins cannot manually mark unverified orders as paid.
+-   The last active administrator cannot be blocked or demoted.
+-   Administrative operations require proper authorization.
+
+------------------------------------------------------------------------
+
+## 💳 Payment and Revenue System
+
+PixelMart integrates Stripe Checkout for digital product transactions.
+
+### Payment Workflow
+
+``` mermaid
+flowchart TD
+    A[Buyer Selects Products] --> B[Add Products to Cart]
+    B --> C[Proceed to Checkout]
+    C --> D[Server Validates Products and Prices]
+    D --> E[Create Pending Order and Payment]
+    E --> F[Create Stripe Checkout Session]
+    F --> G[Buyer Completes Payment]
+    G --> H[Stripe Processes Transaction]
+    H --> I[Webhook and Server Verification]
+    I --> J{Payment Verified?}
+    J -->|Yes| K[Mark Order as Paid]
+    J -->|No| O[Handle Failed or Expired Payment]
+    K --> L[Unlock Digital Downloads]
+    K --> M[Generate PDF Invoice]
+    K --> N[Record Sales and Earnings]
 ```
 
-No global packages are required.
+### Revenue Allocation Example
 
----
+For a verified sale of \$100:
 
-## 12. Environment Configuration
+  Allocation             Amount
+  ----------------- -----------
+  Seller (90%)             \$90
+  PixelMart (10%)          \$10
+  **Total**           **\$100**
 
-> **Security note:** Never commit `.env` files or real credentials. Only share secret values through secure channels. Use the provided `.env.example` files as templates.
+Commission and earnings are calculated on the server, not trusted from
+client-submitted values.
 
-### Client Environment Variables
+### Payment Lifecycle
 
-Create `pixelmart-client/.env.local` from `pixelmart-client/.env.example`:
+-   Create a pending order and payment record.
+-   Initiate Stripe Checkout.
+-   Process payment through Stripe.
+-   Verify payment server-side.
+-   Process Stripe webhook events.
+-   Prevent duplicate order fulfillment.
+-   Record verified sales and revenue.
+-   Unlock purchased digital assets.
+-   Generate payment invoices.
 
-| Variable | Required | Description |
-| --- | --- | --- |
-| `BACKEND_URL` | Yes | Origin of the Express backend. Local default: `http://localhost:5000`. In production, use the deployed backend origin. |
-| `NEXT_PUBLIC_APP_URL` | Yes | Public origin of the Next.js client, e.g. `http://localhost:3000`. Also used as `metadataBase` for SEO and social sharing metadata. |
+> **Important:** The 90/10 split represents the platform's accounting
+> allocation. Actual transfers to seller bank accounts require a
+> separately configured payout or Stripe Connect workflow.
 
-The Next.js app proxies browser requests from `/api/*` to `BACKEND_URL/api/*`, keeping browser API calls same-origin.
+------------------------------------------------------------------------
 
-### Server Environment Variables
+## 📦 Digital Product Delivery
 
-Create `pixelmart-server/.env` from `pixelmart-server/.env.example`:
+Digital product security is one of PixelMart's core features.
 
-#### Core
+### File Storage
 
-| Variable | Required | Description |
-| --- | --- | --- |
-| `PORT` | No | API port. Default: `5000`. |
-| `NODE_ENV` | No | `development`, `production`, or `test`. |
-| `MONGODB_URI` | Yes | MongoDB connection string including the database path. |
-| `MONGODB_DB_NAME` | Yes | Application database name. Use `pixelmart` or another application-specific name; reserved names like `test`, `admin`, and `local` are rejected. |
-| `CLIENT_URL` | Yes | Public frontend origin used for CORS, OAuth redirects, and Stripe success/cancel URLs. |
-| `BETTER_AUTH_SECRET` | Yes | Strong random secret; production requires at least 32 characters. |
-| `BETTER_AUTH_URL` | Yes | Public origin of the Express backend, e.g. `http://localhost:5000`. |
+  Environment             Storage
+  ----------------------- ----------------------------
+  Local Development       Private local disk storage
+  Serverless Production   MongoDB GridFS
 
-#### Optional Integrations
+### Secure Download Workflow
 
-| Variable | Required | Description |
-| --- | --- | --- |
-| `DNS_SERVERS` | No | Comma-separated DNS resolvers if MongoDB Atlas SRV lookups are blocked locally. |
-| `GOOGLE_CLIENT_ID` | No | Google OAuth client ID. |
-| `GOOGLE_CLIENT_SECRET` | No | Google OAuth client secret. |
-| `CORS_ORIGINS` | No | Comma-separated extra allowed browser origins, such as preview deployments. |
-| `STRIPE_SECRET_KEY` | No* | Stripe secret key. Required for checkout and payment verification. |
-| `STRIPE_WEBHOOK_SECRET` | No* | Stripe webhook signing secret. Required for webhook processing. |
-| `AI_API_KEY` | No | OpenAI or Google Gemini API key. Key prefix `sk-` selects OpenAI; other keys use Gemini. |
+1.  A seller uploads a digital product file.
+2.  The backend validates the file extension and size.
+3.  The file is stored in private storage.
+4.  The product goes through administrative approval.
+5.  A buyer purchases the approved product.
+6.  The backend verifies the paid order and product ownership.
+7.  The authorized buyer receives the file through a protected download
+    endpoint.
 
-\* Required for the payment flow to work end to end.
+### Supported File Formats
 
-#### Storage & Branding
+-   ZIP archives
+-   PDF documents
+-   Figma files
+-   Sketch files
+-   Photoshop files
+-   Adobe Illustrator files
+-   SVG graphics
+-   PowerPoint presentations
+-   Word documents
+-   EPUB e-books
+-   JSON packages
+-   GZIP archives
 
-| Variable | Required | Description |
-| --- | --- | --- |
-| `STORAGE_DRIVER` | No | `local` for local development, `gridfs` for MongoDB GridFS. Serverless runtimes such as Vercel/Lambda force GridFS. |
-| `PRIVATE_STORAGE_DIR` | No | Local storage directory. Defaults to `storage/private-files`. |
-| `GRIDFS_BUCKET_NAME` | No | GridFS bucket name. Default: `privateAssets`. |
-| `MAX_UPLOAD_MB` | No | Maximum upload size in megabytes. Default: `4`. |
-| `BUSINESS_NAME` | No | Business name printed on invoice PDFs. Default: `PixelMart`. |
-| `BUSINESS_ADDRESS` | No | Business address printed on invoice PDFs. |
-| `SUPPORT_EMAIL` | No | Support email printed on invoice PDFs. |
-| `SUPPORT_PHONE` | No | Support phone printed on invoice PDFs. |
+Private product files are not exposed through public static URLs.
 
-#### Local Seeding
+------------------------------------------------------------------------
 
-| Variable | Required | Description |
-| --- | --- | --- |
-| `SEED_ADMIN_EMAIL` | No | Email for the initial Admin account. |
-| `SEED_ADMIN_PASSWORD` | No | Password for the initial Admin account. Must be at least 6 characters with uppercase and lowercase letters. |
-| `SEED_DEMO_PRODUCTS` | No | Seeds sample approved products into an empty database when enabled (defaults to enabled in local development). |
+## 🔐 Security and Data Protection
 
-Default categories are seeded when the database has no categories. Sample reviews are not seeded, so the Customer Reviews section may show an empty state on a fresh database.
+PixelMart implements multiple security mechanisms to protect users,
+transactions, and digital assets.
 
-### Google OAuth Redirect URI
+  -----------------------------------------------------------------------
+  Security Layer                      Implementation
+  ----------------------------------- -----------------------------------
+  Authentication                      Better Auth
 
-If Google Sign-In is enabled, register this authorized redirect URI in Google Cloud Console:
+  Token Verification                  RS256 JWT and JWKS
 
-```text
-<CLIENT_URL>/api/auth/callback/google
-```
+  Authorization                       Role-based access control
 
-### Stripe Webhook Endpoint
+  Request Validation                  Zod and Mongoose validation
 
-```text
-<BETTER_AUTH_URL>/api/orders/webhook
-```
+  API Protection                      Helmet and rate limiting
 
----
+  CORS                                Explicit origin allowlist
 
-## 13. Local Development Setup
+  Payment Security                    Stripe signature and session
+                                      verification
 
-Run the backend and frontend in two separate terminals.
+  Download Security                   Authentication and
+                                      purchase-ownership checks
 
-### Step 1 — Start the Backend API
+  File Upload Security                Extension, size, and field
+                                      validation
 
-```bash
-cd pixelmart-server
-cp .env.example .env
-# Fill in required values in .env
-npm run dev
-```
+  Account Protection                  Blocked-account enforcement
 
-The API listens on `http://localhost:5000` by default. Verify it is running:
+  Data Protection                     Environment-based secrets and
+                                      private file storage
 
-```text
-GET http://localhost:5000/api/health
-```
+  Review Protection                   Verified-purchase requirements and
+                                      ownership checks
+  -----------------------------------------------------------------------
 
-On startup, the server connects lazily to MongoDB, creates default categories when the database is empty, and optionally seeds an Admin account and demo products based on environment variables.
+Additional security practices:
 
-### Step 2 — Start the Frontend Client
+-   Server-side price calculation.
+-   Server-derived user identity.
+-   Protected administrative operations.
+-   Prevention of duplicate payment fulfillment.
+-   Private, non-cacheable download responses.
+-   Sanitized file storage names.
+-   Sensitive storage references excluded from public product responses.
 
-```bash
-cd pixelmart-client
-cp .env.example .env.local
-# Set BACKEND_URL=http://localhost:5000 and NEXT_PUBLIC_APP_URL=http://localhost:3000
-npm run dev
-```
+------------------------------------------------------------------------
 
-Open `http://localhost:3000`.
+## 🛠️ Technology Stack
 
-### Local Stripe Webhook Testing
+### Frontend
 
-Use the Stripe CLI (or configure a public tunnel) and forward events to the backend webhook endpoint. Store the generated signing secret as `STRIPE_WEBHOOK_SECRET` in the server environment.
+  Technology         Purpose
+  ------------------ --------------------------------
+  Next.js 16.5       React framework and App Router
+  React 19.3         User interface
+  TypeScript 5       Type safety
+  Tailwind CSS 4.3   Styling
+  Lucide React       Icons
+  Motion             UI animations
+  Recharts           Analytics and charts
+  Sonner             Notifications
+  Zod                Client-side validation
 
----
+### Backend
 
-## 14. Project Structure
+  Technology                Purpose
+  ------------------------- ---------------------------------------
+  Node.js                   Runtime environment
+  Express 5.3               REST API framework
+  TypeScript 5.9            Backend development
+  MongoDB                   Database
+  Mongoose 9.13             Database modeling
+  MongoDB Native Driver 7   GridFS and native database operations
+  Better Auth 1.7           Authentication
+  JSON Web Token            Token verification
+  Multer                    File upload handling
+  Zod                       Request validation
 
-```text
-.
+### External Services and Infrastructure
+
+  Technology        Purpose
+  ----------------- --------------------------------
+  Stripe            Online payments
+  Stripe Webhooks   Payment event processing
+  MongoDB GridFS    Private file storage
+  OpenAI            Optional AI integration
+  Google Gemini     Optional AI integration
+  Google OAuth      Optional social authentication
+  Vercel            Deployment
+  Git and GitHub    Version control
+
+### Development Tools
+
+-   ESLint
+-   TypeScript Compiler
+-   tsx
+-   Node.js Test Runner
+-   npm
+
+------------------------------------------------------------------------
+
+## 📁 Project Structure
+
+``` text
+PixelMart/
 ├── pixelmart-client/
-│   ├── public/                         # Static assets
+│   ├── public/
 │   ├── src/
-│   │   ├── app/                        # Next.js App Router pages, layouts, and metadata files
-│   │   │   ├── layout.tsx              # Root layout, default metadata, SEO and social metadata
-│   │   │   ├── favicon.ico             # Multi-size PixelMart favicon
-│   │   │   ├── icon.svg                # Scalable PixelMart icon
-│   │   │   ├── apple-icon.png          # Apple touch icon
-│   │   │   ├── opengraph-image.png     # Open Graph sharing image
-│   │   │   ├── twitter-image.png       # Twitter sharing image
-│   │   │   ├── page.tsx                # Home page
-│   │   │   ├── products/               # Catalog and product detail pages
-│   │   │   ├── creators/[id]/          # Public creator storefronts
-│   │   │   ├── login/ register/        # Authentication pages
-│   │   │   ├── become-seller/          # Seller application page
-│   │   │   ├── checkout/               # Cart and checkout page
-│   │   │   ├── payment/                # Success, cancelled, failed pages
+│   │   ├── app/
+│   │   │   ├── products/
+│   │   │   ├── creators/
+│   │   │   ├── login/
+│   │   │   ├── register/
+│   │   │   ├── become-seller/
+│   │   │   ├── checkout/
+│   │   │   ├── payment/
 │   │   │   ├── dashboard/
-│   │   │   │   ├── buyer/              # Buyer overview, purchases, reviews, profile
-│   │   │   │   ├── seller/             # Seller overview, products, sales, earnings, reviews, profile
-│   │   │   │   └── admin/              # Admin overview, users, sellers, products, orders, payments, reviews, profile
-│   │   │   ├── about/ contact/         # Informational pages
-│   │   │   └── privacy-policy/ terms/  # Legal pages
-│   │   ├── components/                 # Layout, marketplace, dashboard, auth, payment, and UI components
-│   │   ├── context/                    # Auth and Cart React contexts
-│   │   ├── lib/                        # API client, auth client, formatting, validation, helpers
-│   │   └── types/                      # Shared TypeScript types
-│   ├── tests/                          # Node.js client tests
-│   ├── next.config.ts                  # Next.js config and API rewrites
+│   │   │   │   ├── buyer/
+│   │   │   │   ├── seller/
+│   │   │   │   └── admin/
+│   │   │   ├── about/
+│   │   │   ├── contact/
+│   │   │   ├── privacy-policy/
+│   │   │   └── terms/
+│   │   ├── components/
+│   │   ├── context/
+│   │   ├── lib/
+│   │   └── types/
+│   ├── tests/
+│   ├── next.config.ts
 │   ├── .env.example
 │   └── package.json
 │
-└── pixelmart-server/
-    ├── src/
-    │   ├── app.ts                      # Express app and route mounting
-    │   ├── server.ts                   # Local server entry point
-    │   ├── config/                     # Environment, database, and seed configuration
-    │   ├── lib/                        # Auth, storage, uploads, payments, ratings, AI provider, PDF helpers
-    │   ├── middlewares/                # Auth, role guards, error handling
-    │   ├── models/                     # Mongoose models: User, Product, Category, Order, Payment, Review
-    │   ├── routes/                     # users, categories, products, orders, reviews, dashboard, admin, ai, health
-    │   └── services/                   # Analytics, AI assistant, invoice services
-    ├── tests/                          # Node.js server tests
-    ├── vercel.json                     # Vercel serverless function configuration
-    ├── .env.example
-    └── package.json
+├── pixelmart-server/
+│   ├── src/
+│   │   ├── app.ts
+│   │   ├── server.ts
+│   │   ├── config/
+│   │   ├── lib/
+│   │   ├── middlewares/
+│   │   ├── models/
+│   │   ├── routes/
+│   │   └── services/
+│   ├── tests/
+│   ├── vercel.json
+│   ├── .env.example
+│   └── package.json
+│
+└── README.md
 ```
 
----
+------------------------------------------------------------------------
 
-## 15. Available Scripts
+## 🔧 Installation and Setup
 
-### Client (`pixelmart-client`)
+### Prerequisites
 
-| Command | Description |
-| --- | --- |
-| `npm run dev` | Start the Next.js development server. |
-| `npm run build` | Create an optimized production build. |
-| `npm run start` | Serve the production build. |
-| `npm run lint` | Run ESLint. |
-| `npm test` | Run the client Node.js test suite (`tests/*.test.mjs`). |
+Make sure the following tools and services are available:
 
-### Server (`pixelmart-server`)
+-   Node.js (use a version supported by the project dependencies).
+-   npm.
+-   MongoDB or a MongoDB Atlas database.
+-   Stripe account and API keys.
+-   Git.
 
-| Command | Description |
-| --- | --- |
-| `npm run dev` | Start the Express API in watch mode with `tsx`. |
-| `npm run build` | Compile TypeScript to `dist/`. |
-| `npm run start` | Start the compiled API from `dist/server.js`. |
-| `npm run lint` | Run ESLint on `src`. |
-| `npm test` | Run the server test suite (`tests/*.test.ts`). |
-| `npm run migrate:gridfs` | Migrate locally stored private uploads into MongoDB GridFS. |
+### 1. Clone the Repositories
 
----
+``` bash
+git clone https://github.com/prantodev1/PixelMart_client.git
+git clone https://github.com/prantodev1/PixelMart_server.git
+```
 
-## 16. Deployment Information
+### 2. Install Dependencies
 
-The application is designed for deployment with the **Next.js client** and **Express backend** hosted separately.
+``` bash
+cd PixelMart_client
+npm install
+```
 
-### Recommended Deployment Topology
+In a separate terminal:
 
-| Component | Platform | Notes |
-| --- | --- | --- |
-| **Client** | Vercel (or any Next.js host) | Set `BACKEND_URL` to the deployed backend origin and `NEXT_PUBLIC_APP_URL` to the deployed frontend origin. |
-| **Server** | Vercel serverless functions (configuration included) | `src/app.ts` exports the Express app; `vercel.json` configures the function timeout (60 seconds). |
-| **Database** | MongoDB Atlas | Provide `MONGODB_URI` and an application-specific `MONGODB_DB_NAME`. |
-| **File storage** | MongoDB GridFS on serverless | Local disk is read-only on Vercel/Lambda, so the server automatically uses GridFS. |
+``` bash
+cd PixelMart_server
+npm install
+```
 
-### Production Configuration Checklist
+### 3. Configure Environment Variables
 
-1. Set all required client and server environment variables in the hosting dashboards.
-2. Ensure `CLIENT_URL` on the server exactly matches the deployed frontend origin.
-3. Ensure `BETTER_AUTH_URL` matches the deployed backend origin.
-4. Set a strong `BETTER_AUTH_SECRET` of at least 32 characters.
-5. Configure Stripe live/test keys and register the production webhook URL.
-6. Register the production Google OAuth redirect URI if using Google Sign-In.
-7. Set `CORS_ORIGINS` if preview or additional trusted domains should access the API.
-8. Migrate any locally stored uploads to GridFS with `npm run migrate:gridfs` before switching storage drivers.
-9. Verify the deployment with `GET /api/health`.
-10. Set `NEXT_PUBLIC_APP_URL` so canonical, Open Graph, and Twitter metadata resolve to the production domain.
-11. Add the live website URL and screenshots to this README.
+Create the required `.env` files using each application's `.env.example`
+as the source of truth. Add the values for your local database,
+authentication, Stripe, storage, and optional AI integrations.
 
----
+Do not commit `.env` files or expose secret keys.
 
-## 17. Support & Contact Information
+### 4. Start the Applications
 
-> The details below are placeholders. Replace them with the official contact information before sharing this document publicly.
+Use the development scripts defined in each application's
+`package.json`. See the Available Scripts section below.
 
-| Channel | Details |
-| --- | --- |
-| **Support Email** | `<support-email@your-domain.com>` |
-| **Phone** | `<+1-000-000-0000>` |
-| **Website** | `<https://your-domain.com>` |
-| **GitHub** | `<https://github.com/your-organization/pixelmart>` |
+> **Note:** Confirm the actual script names and required environment
+> variables in the current `package.json` and `.env.example` files
+> before running the applications. The project-specific values are not
+> listed here because they were not included in the supplied README
+> content.
 
-Invoice branding and support details can be customized through the server's `BUSINESS_NAME`, `BUSINESS_ADDRESS`, `SUPPORT_EMAIL`, and `SUPPORT_PHONE` environment variables.
+------------------------------------------------------------------------
 
----
+## 🔑 Environment Variables
 
-© 2026 PixelMart. All rights reserved.
+The exact variable names and required values are defined in:
+
+-   `pixelmart-client/.env.example`
+-   `pixelmart-server/.env.example`
+
+Configure the variables required by the relevant application, such as:
+
+-   Client-side public API configuration.
+-   MongoDB connection settings.
+-   Better Auth configuration and authentication keys.
+-   Stripe secret and webhook signing keys.
+-   Private file-storage configuration.
+-   Optional OpenAI or Gemini API key.
+-   Google OAuth credentials, if Google sign-in is enabled.
+
+Only variables explicitly listed in the corresponding `.env.example`
+should be used. Never expose server secrets through client-side
+environment variables or commit credentials to Git.
+
+------------------------------------------------------------------------
+
+## 📜 Available Scripts
+
+Available commands may differ between the client and server. Check each
+application's `package.json` for the exact scripts.
+
+Common commands, when defined by the project, include:
+
+``` bash
+npm run dev
+npm run build
+npm run start
+npm run lint
+npm test
+```
+
+Run only the scripts that are actually defined in the relevant
+`package.json`.
+
+------------------------------------------------------------------------
+
+## 🚀 Deployment Guide
+
+PixelMart is intended to be deployed with separate frontend and backend
+applications.
+
+### Deployment Checklist
+
+1.  Push the client and server repositories to GitHub.
+2.  Import each repository into the appropriate Vercel project.
+3.  Configure the correct project root directory and build settings.
+4.  Add the required environment variables from the respective
+    `.env.example` files.
+5.  Configure the production MongoDB database and required storage
+    settings.
+6.  Configure Stripe production credentials and the webhook endpoint.
+7.  Set the allowed client origin in the backend CORS configuration.
+8.  Configure authentication URLs and trusted origins for production.
+9.  Deploy both applications.
+10. Test registration, login, seller approval, product moderation,
+    checkout, webhook verification, invoices, and protected downloads.
+
+> Deployment configuration depends on the actual Vercel project settings
+> and environment variables. Verify these values in the deployment
+> dashboard before going live.
+
+------------------------------------------------------------------------
+
+## 🔮 Future Improvements
+
+Potential future enhancements include:
+
+-   Dedicated seller payouts through Stripe Connect.
+-   Advanced marketplace search and recommendations.
+-   Wishlist and saved products.
+-   Product bundles and subscription plans.
+-   Multi-currency support.
+-   Advanced seller marketing tools.
+-   Expanded analytics and business intelligence.
+-   Automated email notifications.
+-   Product licensing and download version management.
+
+------------------------------------------------------------------------
+
+## 🖼️ Screenshots
+
+Add screenshots of the actual application to help visitors understand
+the interface.
+
+Suggested screenshots:
+
+-   Marketplace homepage
+-   Product details page
+-   Buyer dashboard
+-   Seller dashboard
+-   Admin dashboard
+-   Stripe checkout or payment result page
+
+Example Markdown:
+
+``` md
+![PixelMart Homepage](./screenshots/homepage.png)
+```
+
+Make sure the image path matches the screenshot's actual location in the
+repository.
+
+------------------------------------------------------------------------
+
+## 🌐 Live Demo
+
+  ---------------------------------------------------------------------------------------------
+  Resource                            URL
+  ----------------------------------- ---------------------------------------------------------
+  Live Website                        [PixelMart](https://pixel-mart-client-wine.vercel.app/)
+
+  Client Repository                   [PixelMart
+                                      Client](https://github.com/prantodev1/PixelMart_client)
+
+  Server Repository                   [PixelMart
+                                      Server](https://github.com/prantodev1/PixelMart_server)
+  ---------------------------------------------------------------------------------------------
+
+------------------------------------------------------------------------
+
+## 📬 Contact
+
+Have questions, suggestions, or collaboration opportunities? Feel free
+to connect.
+
+  ----------------------------------------------------------------------------------------
+  Platform                            Details
+  ----------------------------------- ----------------------------------------------------
+  **Developer**                       Pranto Paul
+
+  **GitHub**                          [@prantodev1](https://github.com/prantodev1)
+
+  **Portfolio**                       [Visit
+                                      Portfolio](https://protfolio-rust-ten.vercel.app/)
+
+  **Email**                           <prentodev@gmail.com>
+  ----------------------------------------------------------------------------------------
+
+**Let's connect and build something meaningful together!**
+
+**PixelMart --- Create. Discover. Sell. Grow.**
+
+*Empowering creators. Connecting ideas. Simplifying digital commerce.*
