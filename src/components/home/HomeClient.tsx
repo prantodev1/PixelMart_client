@@ -5,14 +5,17 @@ import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import {
   ArrowRight,
+  BadgeCheck,
   BookOpen,
   Code2,
   Download,
   Layers,
   LayoutTemplate,
   Lock,
+  MessageSquareQuote,
   Palette,
   Presentation,
+  Quote,
   Shapes,
   ShieldCheck,
   Sparkles,
@@ -482,52 +485,120 @@ export function HomeClient() {
         transition={{ duration: 0.4 }}
         className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"
       >
-        <div className="mb-8">
-          <Badge variant="amber">Verified Buyers</Badge>
-          <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-950">
-            Customer Reviews
-          </h2>
-          <p className="mt-1 text-sm text-slate-600">
-            Genuine feedback submitted by buyers after verified digital asset purchases.
-          </p>
-        </div>
+        <div className="relative overflow-hidden rounded-[2rem] border border-stone-200/80 bg-white px-6 py-10 shadow-[0_28px_70px_-52px_rgba(15,23,42,0.35)] sm:px-10 sm:py-12 lg:px-12">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-indigo-100/50 blur-3xl"
+          />
 
-        {reviews.length === 0 ? (
-          <Card className="p-8 text-center text-sm text-slate-600">
-            Verified customer reviews will appear here once buyers review purchased assets.
-          </Card>
-        ) : (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {reviews.slice(0, 4).map((review) => (
-              <Card key={review._id} className="flex flex-col justify-between p-5">
-                <div>
-                  <div className="flex items-center gap-1 text-amber-500">
-                    {Array.from({ length: 5 }).map((_, idx) => (
-                      <Star
-                        key={idx}
-                        className={`h-4 w-4 ${
-                          idx < review.rating ? "fill-amber-500" : "text-stone-300"
-                        }`}
-                      />
-                    ))}
-                  </div>
-                  <p className="mt-3 line-clamp-4 text-sm leading-relaxed text-slate-700">
-                    &ldquo;{review.comment}&rdquo;
-                  </p>
-                </div>
-                <div className="mt-4 border-t border-stone-100 pt-3">
-                  <p className="text-sm font-bold text-slate-950">{review.buyerName}</p>
-                  <Link
-                    href={`/products/${review.productId}`}
-                    className="mt-0.5 block truncate text-xs font-medium text-indigo-600 hover:underline"
-                  >
-                    {review.productTitle}
-                  </Link>
-                </div>
-              </Card>
-            ))}
+          <div className="relative max-w-2xl">
+            <div className="inline-flex items-center gap-2 rounded-full border border-indigo-200/80 bg-white/90 p-1 pr-3.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-indigo-700 shadow-[0_10px_28px_-16px_rgba(79,70,229,0.65)]">
+              <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-indigo-600 text-white shadow-sm">
+                <BadgeCheck className="h-3.5 w-3.5" />
+              </span>
+              Verified Buyers
+            </div>
+            <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
+              Customer <span className="text-indigo-600">Reviews</span>
+            </h2>
+            <p className="mt-3 max-w-xl text-sm leading-6 text-slate-600 sm:text-base">
+              Genuine feedback submitted by verified buyers after completed purchases of digital
+              assets on PixelMart.
+            </p>
           </div>
-        )}
+
+          {reviews.length === 0 ? (
+            <div className="relative mt-9 overflow-hidden rounded-2xl border border-stone-200/80 bg-stone-50/70">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 opacity-40 [background-image:radial-gradient(circle_at_1px_1px,rgb(148_163_184)_1px,transparent_0)] [background-size:22px_22px]"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-white/80 to-transparent"
+              />
+
+              <div className="relative flex flex-col items-center px-6 py-12 text-center sm:px-10 sm:py-16">
+                <div className="relative mb-7">
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-2 rounded-full bg-indigo-200/40 blur-2xl"
+                  />
+                  <div className="relative flex h-20 w-20 items-center justify-center rounded-2xl border border-indigo-100 bg-white text-indigo-600 shadow-[0_20px_45px_-24px_rgba(79,70,229,0.55)]">
+                    <MessageSquareQuote className="h-8 w-8" strokeWidth={1.7} />
+                    <span className="absolute -right-2.5 -top-2.5 flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-amber-50 text-amber-500 shadow-sm">
+                      <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
+                    </span>
+                    <span className="absolute -bottom-2.5 -left-2.5 flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-emerald-50 text-emerald-600 shadow-sm">
+                      <ShieldCheck className="h-4 w-4" />
+                    </span>
+                  </div>
+                </div>
+
+                <h3 className="text-xl font-bold tracking-tight text-slate-950 sm:text-2xl">
+                  No Reviews Yet
+                </h3>
+                <p className="mt-2.5 max-w-md text-sm leading-6 text-slate-600">
+                  Verified customer reviews will appear here once buyers complete a purchase and
+                  share their feedback on a digital asset.
+                </p>
+
+                <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-stone-200 bg-white/80 px-3.5 py-1.5 text-xs font-medium text-slate-600 shadow-sm backdrop-blur">
+                  <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+                  Every review is tied to a verified purchase.
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="relative mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {reviews.slice(0, 4).map((review) => (
+                <Card
+                  key={review._id}
+                  className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border-stone-200/80 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-all duration-300 hover:-translate-y-1 hover:border-indigo-200 hover:shadow-[0_20px_45px_-28px_rgba(79,70,229,0.45)]"
+                >
+                  <Quote
+                    aria-hidden="true"
+                    className="absolute right-4 top-4 h-8 w-8 text-stone-100 transition-colors duration-300 group-hover:text-indigo-100"
+                    strokeWidth={1.5}
+                  />
+                  <div className="relative">
+                    <div className="flex items-center justify-between gap-2">
+                      <div
+                        className="flex items-center gap-1 text-amber-500"
+                        aria-label={`Rated ${review.rating} out of 5`}
+                      >
+                        {Array.from({ length: 5 }).map((_, idx) => (
+                          <Star
+                            key={idx}
+                            className={`h-4 w-4 ${
+                              idx < review.rating ? "fill-amber-500" : "text-stone-300"
+                            }`}
+                          />
+                        ))}
+                      </div>
+                      <BadgeCheck
+                        className="h-4 w-4 shrink-0 text-emerald-600"
+                        aria-label="Verified buyer"
+                      />
+                    </div>
+                    <p className="mt-3 line-clamp-4 text-sm leading-6 text-slate-700">
+                      &ldquo;{review.comment}&rdquo;
+                    </p>
+                  </div>
+                  <div className="relative mt-5 border-t border-stone-100 pt-3.5">
+                    <p className="text-sm font-bold text-slate-950">{review.buyerName}</p>
+                    <Link
+                      href={`/products/${review.productId}`}
+                      className="mt-0.5 block truncate text-xs font-medium text-indigo-600 transition-colors hover:text-indigo-700 hover:underline"
+                    >
+                      {review.productTitle}
+                    </Link>
+                  </div>
+                </Card>
+              ))}
+            </div>
+          )}
+        </div>
       </motion.section>
 
       {/* Extra Section 2: Become a Seller CTA */}
