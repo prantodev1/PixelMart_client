@@ -258,6 +258,22 @@ export interface AdminDashboardData {
   }>;
 }
 
+export interface AdminAuditLog {
+  _id: string;
+  actorId: string;
+  actorEmail: string;
+  actorName: string;
+  action: string;
+  targetType: "user" | "seller_application" | "product" | "review" | "order";
+  targetId: string;
+  targetLabel: string;
+  summary: string;
+  metadata?: Record<string, unknown>;
+  ipAddress: string;
+  userAgent: string;
+  createdAt: string;
+}
+
 export interface SellerSaleItem {
   orderId: string;
   orderNumber: string;

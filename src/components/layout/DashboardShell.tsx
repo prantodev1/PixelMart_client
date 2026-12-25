@@ -16,6 +16,7 @@ import {
   MessageSquare,
   Package,
   PlusCircle,
+  ScrollText,
   ShoppingBag,
   Star,
   User as UserIcon,
@@ -62,6 +63,7 @@ const ROLE_NAV_ITEMS: Record<UserRole, NavItem[]> = {
     { href: "/dashboard/admin/orders", label: "Order Management", icon: ShoppingBag },
     { href: "/dashboard/admin/payments", label: "Payment Management", icon: CreditCard },
     { href: "/dashboard/admin/reviews", label: "Review Management", icon: MessageSquare },
+    { href: "/dashboard/admin/audit-logs", label: "Audit Trail", icon: ScrollText },
   ],
 };
 
