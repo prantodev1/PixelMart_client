@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Providers } from "@/components/providers/Providers";
+import { normalizeOriginUrl } from "@/lib/api-config";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -13,13 +14,47 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const siteUrl = normalizeOriginUrl(process.env.NEXT_PUBLIC_APP_URL) || "http://localhost:3000";
+
+const siteName = "PixelMart";
+const defaultTitle = "PixelMart — Digital Marketplace";
+const defaultDescription =
+  "Discover, purchase, and securely download premium website templates, UI kits, source code packages, graphics, e-books, and pitch decks from verified creators on PixelMart.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: {
-    default: "PixelMart — Digital Product Marketplace",
+    default: defaultTitle,
     template: "%s | PixelMart",
   },
-  description:
-    "Discover, purchase, and securely download premium website templates, UI kits, source code packages, graphics, and digital creative assets.",
+  description: defaultDescription,
+  applicationName: siteName,
+  keywords: [
+    "PixelMart",
+    "digital marketplace",
+    "website templates",
+    "UI kits",
+    "source code",
+    "graphics",
+    "e-books",
+    "pitch decks",
+    "digital products",
+  ],
+  authors: [{ name: siteName }],
+  creator: siteName,
+  publisher: siteName,
+  openGraph: {
+    type: "website",
+    siteName,
+    title: defaultTitle,
+    description: defaultDescription,
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: defaultTitle,
+    description: defaultDescription,
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

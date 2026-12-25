@@ -32,6 +32,12 @@ export default function CreatorPublicProfilePage() {
   const [data, setData] = useState<CreatorProfileResponse["data"] | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const creatorName = data?.creator.storeName || data?.creator.name;
+
+  useEffect(() => {
+    if (!creatorName) return;
+    document.title = `${creatorName} | PixelMart`;
+  }, [creatorName]);
 
   useEffect(() => {
     const creatorId = params?.id;

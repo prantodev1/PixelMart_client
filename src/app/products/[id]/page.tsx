@@ -67,6 +67,12 @@ export default function ProductDetailsPage() {
   const [editingReview, setEditingReview] = useState(false);
 
   const productId = params?.id;
+  const productTitle = details?.product.title;
+
+  useEffect(() => {
+    if (!productTitle) return;
+    document.title = `${productTitle} | PixelMart`;
+  }, [productTitle]);
 
   const loadProduct = useCallback(async () => {
     if (!productId) return;
