@@ -2,12 +2,16 @@
 
 import Link from "next/link";
 import { motion } from "motion/react";
-import { ArrowUpRight, Star } from "lucide-react";
+import { ArrowUpRight, Heart, Star } from "lucide-react";
 import { Badge } from "@/components/ui/primitives";
-import { formatCurrency } from "@/lib/utils";
+import { useWishlist } from "@/context/WishlistContext";
+import { cn, formatCurrency } from "@/lib/utils";
 import type { Product } from "@/types";
 
 export function ProductCard({ product }: { product: Product }) {
+  const { isSaved, isPending, toggleWishlist } = useWishlist();
+  const saved = isSaved(product._id);
+  const saving = isPending(product._id);
   const hasDiscount =
     typeof product.discountPrice === "number" &&
     product.discountPrice > 0 &&
@@ -23,13 +27,15 @@ export function ProductCard({ product }: { product: Product }) {
     <motion.article
       whileHover={{ y: -4 }}
       transition={{ duration: 0.2 }}
-      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-xs transition-shadow hover:shadow-md"
+      className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-xs transition-shadow hover:shadow-md"
     >
       <Link href={`/products/${product._id}`} className="relative block aspect-[16/10] w-full overflow-hidden bg-stone-100">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={product.thumbnailUrl}
           alt={product.title}
+          loading="lazy"
+          decoding="async"
           className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
         />
         <div className="absolute left-3 top-3 flex items-center gap-1.5">
@@ -41,6 +47,23 @@ export function ProductCard({ product }: { product: Product }) {
           )}
         </div>
       </Link>
+
+      <button
+        type="button"
+        onClick={() => void toggleWishlist(product)}
+        disabled={saving}
+        aria-label={saved ? `Remove ${product.title} from saved items` : `Save ${product.title} for later`}
+        aria-pressed={saved}
+        title={saved ? "Remove from saved items" : "Save for later"}
+        className={cn(
+          "absolute right-3 top-3 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full border shadow-sm backdrop-blur-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 disabled:opacity-60",
+          saved
+            ? "border-rose-200 bg-rose-600 text-white hover:bg-rose-700"
+            : "border-white/70 bg-white/90 text-slate-600 hover:bg-white hover:text-rose-600"
+        )}
+      >
+        <Heart className={cn("h-4 w-4", saved && "fill-current")} />
+      </button>
 
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-center justify-between gap-2">

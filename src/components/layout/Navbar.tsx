@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import {
+  Heart,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -16,6 +17,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/primitives";
 import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
+import { useWishlist } from "@/context/WishlistContext";
 import { cn, getRoleDashboardPath } from "@/lib/utils";
 
 export function PixelMartLogo() {
@@ -39,6 +41,7 @@ export function Navbar() {
   const router = useRouter();
   const { user, isAuthenticated, isLoading, logout } = useAuth();
   const { itemCount } = useCart();
+  const { count: savedCount } = useWishlist();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const navLinks = [
@@ -92,6 +95,22 @@ export function Navbar() {
             <Sparkles className="h-3.5 w-3.5" />
             AI Finder
           </Link>
+
+          {isAuthenticated && user?.role === "buyer" && (
+            <Link
+              href="/dashboard/buyer/saved"
+              className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-stone-200 bg-white text-slate-700 transition hover:bg-stone-50 hover:text-rose-600"
+              aria-label={`Saved items (${savedCount})`}
+              title="Saved items"
+            >
+              <Heart className="h-4.5 w-4.5" />
+              {savedCount > 0 && (
+                <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-600 px-1 text-[11px] font-bold text-white">
+                  {savedCount}
+                </span>
+              )}
+            </Link>
+          )}
 
           <Link
             href="/checkout"
@@ -199,6 +218,14 @@ export function Navbar() {
           <div className="mt-4 border-t border-stone-200 pt-4">
             {isAuthenticated && user ? (
               <div className="flex flex-col gap-2">
+                {user.role === "buyer" && (
+                  <Link href="/dashboard/buyer/saved" onClick={() => setMobileOpen(false)}>
+                    <Button variant="outline" className="w-full justify-start">
+                      <Heart className="h-4 w-4 text-rose-600" />
+                      Saved Items ({savedCount})
+                    </Button>
+                  </Link>
+                )}
                 <Link href={dashboardHref} onClick={() => setMobileOpen(false)}>
                   <Button variant="primary" className="w-full justify-start">
                     <LayoutDashboard className="h-4 w-4" />

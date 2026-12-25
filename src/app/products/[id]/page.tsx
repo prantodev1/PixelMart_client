@@ -9,6 +9,7 @@ import {
   Edit3,
   FileArchive,
   HardDrive,
+  Heart,
   ShoppingBag,
   Star,
   Tag,
@@ -26,8 +27,9 @@ import {
 } from "@/components/ui/primitives";
 import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
+import { useWishlist } from "@/context/WishlistContext";
 import { apiFetch, ApiError } from "@/lib/api";
-import { formatCurrency, formatDate } from "@/lib/utils";
+import { cn, formatCurrency, formatDate } from "@/lib/utils";
 import type { BuyerReviewSummary, Product, Review } from "@/types";
 
 interface ProductDetailsResponse {
@@ -59,6 +61,7 @@ export default function ProductDetailsPage() {
   const router = useRouter();
   const { user, isAuthenticated } = useAuth();
   const { addItem, hasItem } = useCart();
+  const { isSaved, isPending, toggleWishlist } = useWishlist();
 
   const [details, setDetails] = useState<ProductDetailsResponse["data"] | null>(null);
   const [activeImage, setActiveImage] = useState<string>("");
@@ -182,6 +185,7 @@ export default function ProductDetailsPage() {
                 <img
                   src={activeImage || product.thumbnailUrl}
                   alt={product.title}
+                  decoding="async"
                   className="h-full w-full object-cover"
                 />
               </div>
@@ -199,7 +203,13 @@ export default function ProductDetailsPage() {
                       }`}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={imgUrl} alt="" className="h-full w-full object-cover" />
+                      <img
+                        src={imgUrl}
+                        alt={`${product.title} preview thumbnail`}
+                        loading="lazy"
+                        decoding="async"
+                        className="h-full w-full object-cover"
+                      />
                     </button>
                   ))}
                 </div>
@@ -433,6 +443,25 @@ export default function ProductDetailsPage() {
                   </Button>
                 </div>
               )}
+
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                className={cn(
+                  "w-full",
+                  isSaved(product._id) &&
+                    "border-rose-200 bg-rose-50 text-rose-700 hover:border-rose-300 hover:bg-rose-100"
+                )}
+                disabled={isPending(product._id)}
+                aria-pressed={isSaved(product._id)}
+                onClick={() => void toggleWishlist(product)}
+              >
+                <Heart
+                  className={cn("h-4 w-4", isSaved(product._id) && "fill-current")}
+                />
+                {isSaved(product._id) ? "Saved to Your List" : "Save for Later"}
+              </Button>
 
               {/* Seller info card */}
               <div className="border-t border-stone-200 pt-5">

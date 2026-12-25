@@ -71,6 +71,11 @@ export interface Product {
   updatedAt: string;
 }
 
+export interface WishlistEntry {
+  savedAt: string | null;
+  product: Product;
+}
+
 export interface PaginationMeta {
   totalCount: number;
   currentPage: number;

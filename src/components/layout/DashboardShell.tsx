@@ -9,6 +9,7 @@ import {
   CheckSquare,
   CreditCard,
   DollarSign,
+  Heart,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -40,6 +41,7 @@ const ROLE_NAV_ITEMS: Record<UserRole, NavItem[]> = {
   buyer: [
     { href: "/dashboard/buyer", label: "Overview", icon: LayoutDashboard },
     { href: "/dashboard/buyer/purchases", label: "My Purchases", icon: ShoppingBag },
+    { href: "/dashboard/buyer/saved", label: "Saved Items", icon: Heart },
     { href: "/dashboard/buyer/reviews", label: "My Reviews", icon: Star },
     { href: "/dashboard/buyer/profile", label: "Profile", icon: UserIcon },
   ],
