@@ -2,15 +2,18 @@
 
 import Link from "next/link";
 import { motion } from "motion/react";
-import { ArrowUpRight, Heart, Star } from "lucide-react";
+import { ArrowUpRight, GitCompareArrows, Heart, Star } from "lucide-react";
 import { Badge } from "@/components/ui/primitives";
+import { useCompare } from "@/context/CompareContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { cn, formatCurrency } from "@/lib/utils";
 import type { Product } from "@/types";
 
 export function ProductCard({ product }: { product: Product }) {
   const { isSaved, isPending, toggleWishlist } = useWishlist();
+  const { isComparing, toggleCompare } = useCompare();
   const saved = isSaved(product._id);
+  const comparing = isComparing(product._id);
   const saving = isPending(product._id);
   const hasDiscount =
     typeof product.discountPrice === "number" &&
@@ -63,6 +66,26 @@ export function ProductCard({ product }: { product: Product }) {
         )}
       >
         <Heart className={cn("h-4 w-4", saved && "fill-current")} />
+      </button>
+
+      <button
+        type="button"
+        onClick={() => toggleCompare(product._id, product.title)}
+        aria-label={
+          comparing
+            ? `Remove ${product.title} from comparison`
+            : `Add ${product.title} to comparison`
+        }
+        aria-pressed={comparing}
+        title={comparing ? "Remove from comparison" : "Add to comparison"}
+        className={cn(
+          "absolute right-14 top-3 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full border shadow-sm backdrop-blur-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2",
+          comparing
+            ? "border-indigo-200 bg-indigo-600 text-white hover:bg-indigo-700"
+            : "border-white/70 bg-white/90 text-slate-600 hover:bg-white hover:text-indigo-600"
+        )}
+      >
+        <GitCompareArrows className="h-4 w-4" />
       </button>
 
       <div className="flex flex-1 flex-col p-5">

@@ -1,6 +1,7 @@
 import { buildBrowserApiUrl } from "./api-config";
 import { clearCachedJwt, getAuthJwtToken } from "./auth-client";
 import { parseContentDispositionFileName } from "./download-filename";
+import { buildAdminOrdersExportQueryString } from "./pagination";
 
 export function getDefaultHttpErrorMessage(
   status: number,
@@ -146,6 +147,60 @@ export async function downloadPurchasedAsset(
   const blob = await response.blob();
   const disposition = response.headers.get("content-disposition");
   const fileName = parseContentDispositionFileName(disposition, fallbackFileName);
+
+  const objectUrl = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = objectUrl;
+  anchor.download = fileName;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(objectUrl);
+}
+
+export async function downloadAdminOrdersCsv(
+  filters: { search?: string; status?: string },
+  _retried = false
+): Promise<void> {
+  const token = await getAuthJwtToken(_retried);
+  const headers = new Headers();
+  if (token) {
+    headers.set("Authorization", `Bearer ${token}`);
+  }
+
+  const qs = buildAdminOrdersExportQueryString(filters);
+  const response = await fetch(
+    buildBrowserApiUrl(`/api/admin/orders/export${qs ? `?${qs}` : ""}`),
+    {
+      method: "GET",
+      headers,
+      credentials: "include",
+    }
+  );
+
+  if (response.status === 401 && token && !_retried) {
+    clearCachedJwt();
+    const freshToken = await getAuthJwtToken(true);
+    if (freshToken) {
+      return downloadAdminOrdersCsv(filters, true);
+    }
+  }
+
+  if (!response.ok) {
+    const errJson = await response.json().catch(() => null);
+    throw new ApiError(
+      errJson?.message ||
+        getDefaultHttpErrorMessage(response.status, "Failed to export orders."),
+      response.status
+    );
+  }
+
+  const blob = await response.blob();
+  const disposition = response.headers.get("content-disposition");
+  const fileName = parseContentDispositionFileName(
+    disposition,
+    "pixelmart-orders.csv"
+  );
 
   const objectUrl = URL.createObjectURL(blob);
   const anchor = document.createElement("a");

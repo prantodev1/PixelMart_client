@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { CompareTray } from "@/components/marketplace/CompareTray";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
 
@@ -8,6 +9,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
       <Navbar />
       <main className="flex-1">{children}</main>
       <Footer />
+      <CompareTray />
     </div>
   );
 }

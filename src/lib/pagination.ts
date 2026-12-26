@@ -37,3 +37,22 @@ export function buildAdminOrdersQueryString(
   qs.set("limit", String(safeLimit));
   return qs.toString();
 }
+
+/**
+ * Serializes the search and status filters used by the admin orders CSV
+ * export endpoint. Pagination parameters are intentionally omitted because
+ * the server exports all matching orders (up to its safety cap).
+ */
+export function buildAdminOrdersExportQueryString(
+  params: Pick<AdminOrdersQueryParams, "search" | "status">
+): string {
+  const qs = new URLSearchParams();
+  const trimmedSearch = params.search?.trim();
+  if (trimmedSearch) {
+    qs.set("search", trimmedSearch);
+  }
+  if (params.status && params.status !== "all") {
+    qs.set("status", params.status);
+  }
+  return qs.toString();
+}

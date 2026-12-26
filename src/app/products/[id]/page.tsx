@@ -8,6 +8,7 @@ import {
   Download,
   Edit3,
   FileArchive,
+  GitCompareArrows,
   HardDrive,
   Heart,
   ShoppingBag,
@@ -27,6 +28,7 @@ import {
 } from "@/components/ui/primitives";
 import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
+import { useCompare } from "@/context/CompareContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { apiFetch, ApiError } from "@/lib/api";
 import { cn, formatCurrency, formatDate } from "@/lib/utils";
@@ -62,6 +64,7 @@ export default function ProductDetailsPage() {
   const { user, isAuthenticated } = useAuth();
   const { addItem, hasItem } = useCart();
   const { isSaved, isPending, toggleWishlist } = useWishlist();
+  const { isComparing, toggleCompare } = useCompare();
 
   const [details, setDetails] = useState<ProductDetailsResponse["data"] | null>(null);
   const [activeImage, setActiveImage] = useState<string>("");
@@ -461,6 +464,22 @@ export default function ProductDetailsPage() {
                   className={cn("h-4 w-4", isSaved(product._id) && "fill-current")}
                 />
                 {isSaved(product._id) ? "Saved to Your List" : "Save for Later"}
+              </Button>
+
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                className={cn(
+                  "w-full",
+                  isComparing(product._id) &&
+                    "border-indigo-200 bg-indigo-50 text-indigo-700 hover:border-indigo-300 hover:bg-indigo-100"
+                )}
+                aria-pressed={isComparing(product._id)}
+                onClick={() => toggleCompare(product._id, product.title)}
+              >
+                <GitCompareArrows className="h-4 w-4" />
+                {isComparing(product._id) ? "Added to Comparison" : "Add to Compare"}
               </Button>
 
               {/* Seller info card */}

@@ -1,7 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight, Eye, ShoppingBag, X } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  Eye,
+  ShoppingBag,
+  X,
+} from "lucide-react";
 import { toast } from "sonner";
 import { DashboardShell } from "@/components/layout/DashboardShell";
 import {
@@ -13,7 +20,7 @@ import {
   PageLoader,
   Select,
 } from "@/components/ui/primitives";
-import { apiFetch, ApiError } from "@/lib/api";
+import { apiFetch, ApiError, downloadAdminOrdersCsv } from "@/lib/api";
 import {
   DEFAULT_ADMIN_ORDERS_PAGE_SIZE,
   buildAdminOrdersQueryString,
@@ -35,6 +42,7 @@ export default function AdminOrdersPage() {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(DEFAULT_ADMIN_ORDERS_PAGE_SIZE);
   const [loading, setLoading] = useState(true);
+  const [exporting, setExporting] = useState(false);
   const [selected, setSelected] = useState<Order | null>(null);
 
   const loadOrders = useCallback(async () => {
@@ -72,6 +80,18 @@ export default function AdminOrdersPage() {
   useEffect(() => {
     void Promise.resolve().then(loadOrders);
   }, [loadOrders]);
+
+  const handleExportCsv = async () => {
+    setExporting(true);
+    try {
+      await downloadAdminOrdersCsv({ search, status: statusFilter });
+      toast.success("Orders CSV exported.");
+    } catch (err) {
+      toast.error(err instanceof ApiError ? err.message : "Failed to export orders.");
+    } finally {
+      setExporting(false);
+    }
+  };
 
   return (
     <DashboardShell
@@ -117,6 +137,16 @@ export default function AdminOrdersPage() {
               orders
             </span>
           )}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => void handleExportCsv()}
+            disabled={exporting || loading}
+          >
+            <Download className="h-3.5 w-3.5" />
+            {exporting ? "Exporting..." : "Export CSV"}
+          </Button>
           <Select
             aria-label="Orders per page"
             value={String(pageSize)}
