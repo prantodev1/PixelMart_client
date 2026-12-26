@@ -24,6 +24,7 @@ import { apiFetch, ApiError, downloadAdminOrdersCsv } from "@/lib/api";
 import {
   DEFAULT_ADMIN_ORDERS_PAGE_SIZE,
   buildAdminOrdersQueryString,
+  getPaginationRange,
 } from "@/lib/pagination";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import type { Order, PaginationMeta } from "@/types";
@@ -241,7 +242,7 @@ export default function AdminOrdersPage() {
                 <span className="font-semibold text-slate-950">{pagination.totalPages}</span> (
                 {pagination.pageSize} per page)
               </p>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <Button
                   variant="outline"
                   size="sm"
@@ -251,19 +252,31 @@ export default function AdminOrdersPage() {
                   <ChevronLeft className="h-4 w-4" />
                   Previous
                 </Button>
-                {Array.from({ length: pagination.totalPages }).map((_, idx) => {
-                  const p = idx + 1;
-                  return (
-                    <Button
-                      key={p}
-                      variant={p === pagination.currentPage ? "primary" : "outline"}
-                      size="sm"
-                      onClick={() => setPage(p)}
-                    >
-                      {p}
-                    </Button>
-                  );
-                })}
+                {getPaginationRange(pagination.currentPage, pagination.totalPages).map(
+                  (item, idx) =>
+                    item === "ellipsis" ? (
+                      <span
+                        key={`ellipsis-${idx}`}
+                        className="px-1.5 text-sm text-slate-400"
+                        aria-hidden="true"
+                      >
+                        …
+                      </span>
+                    ) : (
+                      <Button
+                        key={item}
+                        variant={item === pagination.currentPage ? "primary" : "outline"}
+                        size="sm"
+                        aria-label={`Go to page ${item}`}
+                        aria-current={
+                          item === pagination.currentPage ? "page" : undefined
+                        }
+                        onClick={() => setPage(item)}
+                      >
+                        {item}
+                      </Button>
+                    )
+                )}
                 <Button
                   variant="outline"
                   size="sm"

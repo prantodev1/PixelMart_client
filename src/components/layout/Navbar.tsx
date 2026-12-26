@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Heart,
   LayoutDashboard,
@@ -43,6 +43,15 @@ export function Navbar() {
   const { itemCount } = useCart();
   const { count: savedCount } = useWishlist();
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileOpen(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [mobileOpen]);
 
   const navLinks = [
     { href: "/", label: "Home" },
@@ -188,8 +197,10 @@ export function Navbar() {
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-stone-200 text-slate-700"
-            aria-label="Toggle navigation menu"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-stone-200 text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+            aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-navigation"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -197,8 +208,11 @@ export function Navbar() {
       </div>
 
       {mobileOpen && (
-        <div className="border-t border-stone-200 bg-white px-4 py-4 md:hidden">
-          <div className="flex flex-col gap-1">
+        <div
+          id="mobile-navigation"
+          className="border-t border-stone-200 bg-white px-4 py-4 md:hidden"
+        >
+          <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
@@ -214,7 +228,7 @@ export function Navbar() {
                 {link.label}
               </Link>
             ))}
-          </div>
+          </nav>
           <div className="mt-4 border-t border-stone-200 pt-4">
             {isAuthenticated && user ? (
               <div className="flex flex-col gap-2">

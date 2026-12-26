@@ -252,6 +252,20 @@ flowchart TB
 -   Payment receipts.
 -   Downloadable PDF invoices.
 
+### Saved Products and Comparison
+
+-   Buyer saved-items list persisted through the server wishlist API.
+-   Heart toggle on product cards and a Save for Later action on product
+    pages.
+-   Saved Items dashboard page at `/dashboard/buyer/saved` with a saved
+    count in the navigation bar for buyers.
+-   Product comparison selection (up to four products) stored in browser
+    local storage.
+-   Sticky comparison tray on public pages and a side-by-side comparison
+    workspace at `/compare` showing price, format, size, seller, rating,
+    sales, description, tags, and actions.
+-   Comparison actions on product cards and product detail pages.
+
 ### Reviews and Ratings
 
 -   Purchase-verified reviews.
@@ -270,6 +284,19 @@ flowchart TB
 -   Monthly revenue reports.
 -   Admin marketplace analytics.
 -   User and category distribution charts.
+
+### Admin Audit Trail and CSV Export
+
+-   Admin audit trail dashboard at `/dashboard/admin/audit-logs` listing
+    recorded moderation actions with search, action, and target-type
+    filters, pagination, and expandable metadata.
+-   Human-readable action labels, category badges, metadata formatting,
+    and summary counts in `src/lib/audit.ts`.
+-   Export CSV button on the Admin Order Management page that applies the
+    current search and payment-status filters.
+-   Authenticated CSV download helper with token refresh, server-provided
+    filename parsing, and error handling.
+-   Compact page-number pagination for large admin order result sets.
 
 ### AI-Powered Assistant
 
@@ -322,6 +349,14 @@ flowchart TB
 
   PDF Invoices                        Download payment invoices for owned
                                       orders.
+
+  Saved Items                         Save products for later, view them
+                                      at `/dashboard/buyer/saved`, and see
+                                      the saved count in the navigation.
+
+  Product Comparison                  Select up to four products and
+                                      compare them side by side at
+                                      `/compare`.
 
   Product Reviews                     Submit, edit, and delete eligible
                                       reviews.
@@ -409,7 +444,8 @@ The Admin Dashboard provides centralized control over the marketplace.
                                       eligible products.
 
   Order Management                    View and monitor orders and payment
-                                      statuses.
+                                      statuses, filter them, and export
+                                      matching orders as CSV.
 
   Payment Management                  Inspect transaction references,
                                       buyers, amounts, and payment
@@ -417,6 +453,10 @@ The Admin Dashboard provides centralized control over the marketplace.
 
   Review Moderation                   Review and remove inappropriate
                                       customer reviews.
+
+  Audit Trail                         Read the paginated, filterable log
+                                      of admin moderation actions and
+                                      order exports.
 
   Analytics                           Visualize revenue, orders, user
                                       growth, and category distribution.
@@ -552,12 +592,19 @@ transactions, and digital assets.
 
   Request Validation                  Zod and Mongoose validation
 
-  API Protection                      Helmet and rate limiting
+  API Protection                      Helmet, request IDs, no-store
+                                      headers on private API responses,
+                                      and rate limiting (stricter on
+                                      payment routes)
 
   CORS                                Explicit origin allowlist
 
   Payment Security                    Stripe signature and session
                                       verification
+
+  Export Security                     Formula-injection protection,
+                                      row cap, and private no-store CSV
+                                      responses
 
   Download Security                   Authentication and
                                       purchase-ownership checks
@@ -578,11 +625,24 @@ Additional security practices:
 
 -   Server-side price calculation.
 -   Server-derived user identity.
--   Protected administrative operations.
+-   Protected administrative operations with an immutable audit trail.
 -   Prevention of duplicate payment fulfillment.
--   Private, non-cacheable download responses.
+-   Private, non-cacheable download and export responses.
 -   Sanitized file storage names.
 -   Sensitive storage references excluded from public product responses.
+-   Server-generated request correlation IDs echoed in error responses.
+-   Skip-to-content links and keyboard-dismissible mobile navigation for
+    accessibility.
+
+### Accessibility and UX
+
+-   Skip links in the public and dashboard shells target the main content
+    region.
+-   Mobile navigation and dashboard sidebar close with the Escape key and
+    expose `aria-expanded` / `aria-controls` state.
+-   Comparison and saved-item toggles expose `aria-pressed` state and
+    descriptive labels.
+-   Notifications use Sonner toasts for success, error, and limit states.
 
 ------------------------------------------------------------------------
 
@@ -600,7 +660,6 @@ Additional security practices:
   Motion             UI animations
   Recharts           Analytics and charts
   Sonner             Notifications
-  Zod                Client-side validation
 
 ### Backend
 
@@ -649,6 +708,7 @@ PixelMart/
 │   ├── src/
 │   │   ├── app/
 │   │   │   ├── products/
+│   │   │   ├── compare/
 │   │   │   ├── creators/
 │   │   │   ├── login/
 │   │   │   ├── register/
@@ -664,8 +724,11 @@ PixelMart/
 │   │   │   ├── privacy-policy/
 │   │   │   └── terms/
 │   │   ├── components/
-│   │   ├── context/
-│   │   ├── lib/
+│   │   │   ├── layout/          # PublicShell, DashboardShell, Navbar
+│   │   │   ├── marketplace/     # ProductCard, CompareTray, AI panel
+│   │   │   └── providers/
+│   │   ├── context/             # Auth, Cart, Wishlist, Compare
+│   │   ├── lib/                 # api, compare, audit, pagination, utils
 │   │   └── types/
 │   ├── tests/
 │   ├── next.config.ts
@@ -738,11 +801,10 @@ Do not commit `.env` files or expose secret keys.
 Use the development scripts defined in each application's
 `package.json`. See the Available Scripts section below.
 
-> **Note:** Confirm the actual script names and required environment
-> variables in the current `package.json` and `.env.example` files
-> before running the applications. The project-specific values are not
-> listed here because they were not included in the supplied README
-> content.
+> **Note:** The scripts above are the ones defined in
+> `package.json`. The environment variable names below come from
+> `.env.example`; configure real values locally and in your deployment
+> platform.
 
 ------------------------------------------------------------------------
 
@@ -750,42 +812,45 @@ Use the development scripts defined in each application's
 
 The exact variable names and required values are defined in:
 
--   `pixelmart-client/.env.example`
--   `pixelmart-server/.env.example`
+-   `PixelMart_client/.env.example` (client)
+-   `PixelMart_server/.env.example` (server)
 
-Configure the variables required by the relevant application, such as:
+Client variables:
 
--   Client-side public API configuration.
--   MongoDB connection settings.
--   Better Auth configuration and authentication keys.
--   Stripe secret and webhook signing keys.
--   Private file-storage configuration.
--   Optional OpenAI or Gemini API key.
--   Google OAuth credentials, if Google sign-in is enabled.
+-   `BACKEND_URL`: server-side Express backend origin used by the Next.js
+    `/api/:path*` rewrite (defaults to `http://localhost:5000` outside
+    production).
+-   `NEXT_PUBLIC_APP_URL`: public Next.js application URL used for
+    metadata and OAuth fallbacks.
 
-Only variables explicitly listed in the corresponding `.env.example`
-should be used. Never expose server secrets through client-side
-environment variables or commit credentials to Git.
+The client proxies browser API calls to the same origin under `/api`, and
+`next.config.ts` rewrites `/api/:path*` to `BACKEND_URL`. Server variables
+such as `CLIENT_URL`, `BETTER_AUTH_URL`, `MONGODB_URI`,
+`STRIPE_SECRET_KEY`, and `AI_API_KEY` are documented in
+`PixelMart_server/README.md` and `PixelMart_server/.env.example`.
+
+Never expose server secrets through client-side environment variables or
+commit credentials to Git.
 
 ------------------------------------------------------------------------
 
 ## 📜 Available Scripts
 
-Available commands may differ between the client and server. Check each
-application's `package.json` for the exact scripts.
-
-Common commands, when defined by the project, include:
+Client scripts defined in `package.json`:
 
 ``` bash
-npm run dev
-npm run build
-npm run start
-npm run lint
-npm test
+npm run dev      # next dev
+npm run build    # next build
+npm run start    # next start
+npm run lint     # eslint
+npm test         # node --test tests/*.test.mjs
 ```
 
-Run only the scripts that are actually defined in the relevant
-`package.json`.
+Client tests cover pure helpers such as audit formatting, authentication
+redirect sanitization, download filename parsing, API route/upload
+validation, pagination/export query building, comparison state
+transitions, and pagination ranges. They do not require a running backend
+or browser.
 
 ------------------------------------------------------------------------
 
@@ -799,8 +864,10 @@ applications.
 1.  Push the client and server repositories to GitHub.
 2.  Import each repository into the appropriate Vercel project.
 3.  Configure the correct project root directory and build settings.
-4.  Add the required environment variables from the respective
-    `.env.example` files.
+4.  Add the required environment variables from each application's
+    `.env.example` file (`BACKEND_URL` and `NEXT_PUBLIC_APP_URL` on the
+    client; database, auth, Stripe, storage, and optional AI variables on
+    the server).
 5.  Configure the production MongoDB database and required storage
     settings.
 6.  Configure Stripe production credentials and the webhook endpoint.
@@ -808,7 +875,8 @@ applications.
 8.  Configure authentication URLs and trusted origins for production.
 9.  Deploy both applications.
 10. Test registration, login, seller approval, product moderation,
-    checkout, webhook verification, invoices, and protected downloads.
+    checkout, webhook verification, invoices, protected downloads, saved
+    items, product comparison, audit logs, and CSV export.
 
 > Deployment configuration depends on the actual Vercel project settings
 > and environment variables. Verify these values in the deployment
@@ -822,7 +890,7 @@ Potential future enhancements include:
 
 -   Dedicated seller payouts through Stripe Connect.
 -   Advanced marketplace search and recommendations.
--   Wishlist and saved products.
+-   Price-drop alerts for saved products.
 -   Product bundles and subscription plans.
 -   Multi-currency support.
 -   Advanced seller marketing tools.

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   ArrowLeft,
   BarChart3,
@@ -81,6 +81,15 @@ export function DashboardShell({ role, title, subtitle, children }: DashboardShe
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const navItems = ROLE_NAV_ITEMS[role];
+
+  useEffect(() => {
+    if (!sidebarOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setSidebarOpen(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [sidebarOpen]);
 
   const handleLogout = async () => {
     await logout();
@@ -181,17 +190,32 @@ export function DashboardShell({ role, title, subtitle, children }: DashboardShe
   return (
     <AuthGuard allowedRoles={[role]}>
       <div className="flex min-h-screen bg-[#F5F5F4]">
+        <a
+          href="#dashboard-main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-xl focus:bg-indigo-600 focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-indigo-300"
+        >
+          Skip to dashboard content
+        </a>
         <aside className="hidden w-72 shrink-0 border-r border-stone-200 bg-white lg:block">
           <div className="sticky top-0 h-screen overflow-y-auto">{SidebarContent}</div>
         </aside>
 
         {sidebarOpen && (
-          <div className="fixed inset-0 z-50 flex lg:hidden">
+          <div
+            className="fixed inset-0 z-50 flex lg:hidden"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Dashboard navigation"
+          >
             <div
               className="fixed inset-0 bg-slate-950/40 backdrop-blur-xs"
               onClick={() => setSidebarOpen(false)}
+              aria-hidden="true"
             />
-            <div className="relative z-10 w-72 max-w-[85vw] border-r border-stone-200 bg-white">
+            <div
+              id="dashboard-sidebar"
+              className="relative z-10 w-72 max-w-[85vw] border-r border-stone-200 bg-white"
+            >
               {SidebarContent}
             </div>
           </div>
@@ -203,8 +227,10 @@ export function DashboardShell({ role, title, subtitle, children }: DashboardShe
               <button
                 type="button"
                 onClick={() => setSidebarOpen(true)}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-stone-200 text-slate-700 lg:hidden"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-stone-200 text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
                 aria-label="Open dashboard menu"
+                aria-expanded={sidebarOpen}
+                aria-controls="dashboard-sidebar"
               >
                 <Menu className="h-5 w-5" />
               </button>
@@ -227,7 +253,9 @@ export function DashboardShell({ role, title, subtitle, children }: DashboardShe
             </div>
           </header>
 
-          <main className="flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
+          <main id="dashboard-main" tabIndex={-1} className="flex-1 p-4 outline-none sm:p-6 lg:p-8">
+            {children}
+          </main>
         </div>
       </div>
     </AuthGuard>
